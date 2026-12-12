@@ -843,6 +843,14 @@ input.rin { width: 64px; padding: 2px 6px; border-radius: 6px; border: 1px solid
 #hk-ctl .card.hook p { margin: 0 0 6px; }
 #legend i.dot.bar { width: 30px; border-radius: 99px; }
 @media (max-width: 700px) { #nsl-note { display: none; } }
+
+/* top-bar worksheets link (pill, same family as the level switch) */
+.wsbtn { flex: none; display: inline-flex; align-items: center; gap: 2px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--edge); background: var(--panel); color: var(--text); font-weight: 800; font-size: 12.5px; text-decoration: none; white-space: nowrap; transition: background 0.2s, border-color 0.2s, transform 0.1s; }
+.wsbtn:hover { border-color: var(--acc); background: rgba(255, 255, 255, 0.06); }
+.wsbtn:active { transform: translateY(1px); }
+.wsbtn:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+@media (max-width: 1180px) { .wsbtn .long { display: none; } .wsbtn { padding: 6px 10px; } }
+@media (max-width: 520px) { #top .brand .logo { display: none; } .seg.lvl button { padding: 6px 8px; } .wsbtn { padding: 6px 9px; } }
 </style>
 </head>
 <body class="mode-hk lvl-sec">
@@ -868,6 +876,7 @@ input.rin { width: 64px; padding: 2px 6px; border-radius: 6px; border: 1px solid
     <button data-lvl="o" title="O-Level" aria-pressed="false">O-Lvl</button>
     <button data-lvl="a" title="A-Level" aria-pressed="false">A-Lvl</button>
   </div>
+  <a class="wsbtn" id="ws-btn" aria-label="Printable worksheets (opens in a new tab)" href="https://curiomindsinc.pages.dev/Physics/electricity-worksheets/" target="_blank" rel="noopener" title="Printable worksheets for this sim (opens in a new tab)">📄<span class="long"> Worksheets</span></a>
 </header>
 
 <main id="app">
