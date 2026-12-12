@@ -110,6 +110,7 @@ function addHeadTags(html, s) {
     'google2ca19aafd4576171.html', // Google Search Console verification
     'stats.html']; // launch counts per sim (not linked, noindex)
   const dirs = ['assets', 'colleagues']; // colleague sims linked from impact.html
+  dirs.push('Physics/electricity-worksheets'); // printable worksheets (answer keys stay in teacher/, never shipped)
   // Raw source files (uncropped screenshots with participant names, feedback PDF) stay private;
   // the page uses the cleaned copies in assets/impact/.
   const SKIP = [path.join('assets', 'professional impact')];
