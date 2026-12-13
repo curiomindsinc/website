@@ -1573,8 +1573,9 @@ function wireFigure(f, id) {
     drawSide(); drawDone(s);
     send(s, p, a, res);
 
-    if (!AI.on) return;
-    const boxes = Object.keys(boxesOf(p));
+    // the AI is only asked about boxes the rules have not already given full marks (saves the free daily quota)
+    const boxes = Object.keys(boxesOf(p)).filter(b => res.boxes[b].got < res.boxes[b].cap);
+    if (!AI.on || !boxes.length) return;
     const btn = $(`#p-${CSS.escape(k)} [data-check]`); btn.disabled = true;
     const line = $(`#p-${CSS.escape(k)} .ailine`); if (line) line.innerHTML = '<span class="spin" aria-hidden="true"></span> Curio AI is reading your answer…';
     const outs = await Promise.all(boxes.map(b => aiCheck(`${CH.id}/${s.id}/${p.id}/${b}`, p.type === 'text' ? a.text || '' : a[b] || '')));
