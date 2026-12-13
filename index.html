@@ -1076,6 +1076,15 @@ header.hero2{background:radial-gradient(ellipse at 70% 0%,#24205a 0%,transparent
 }
 @media (prefers-reduced-motion:reduce){.nebula{animation:none}}
   </style>
+<style id="nav-coach">
+/* 4 nav links (Simulations · Coach · Impact · About) fit a 360 px phone */
+@media (max-width:600px){
+  nav{padding:0 12px !important;gap:12px !important}
+  nav .nav-logo{font-size:.84rem !important;letter-spacing:0 !important}
+  nav a:not(.nav-logo){display:block !important;font-size:.64rem !important;letter-spacing:.02em !important}
+}
+@media (max-width:374px){nav{gap:9px !important}nav a:not(.nav-logo){font-size:.6rem !important;letter-spacing:0 !important}}
+</style>
 </head>
 <body>
 
@@ -1083,6 +1092,7 @@ header.hero2{background:radial-gradient(ellipse at 70% 0%,#24205a 0%,transparent
 <nav>
   <a href="index.html" class="nav-logo">Curio<span>Minds</span>.inc</a>
   <a href="index.html" class="active">Simulations</a>
+  <a href="coach.html">Coach</a>
   <a href="impact.html">Impact</a>
   <a href="about.html">About</a>
 </nav>

@@ -1,0 +1,1764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Curio Coach — CurioMinds.inc</title>
+  <meta name="description" content="Curio Coach: pick a science chapter, meet new scenarios with exam-style questions, guess your own mark, then get feedback that asks questions instead of giving answers."/>
+  <link rel="canonical" href="https://curiomindsinc.pages.dev/coach"/>
+  <meta name="theme-color" content="#0D1B3E"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="CurioMinds.inc"/>
+  <meta property="og:url" content="https://curiomindsinc.pages.dev/coach"/>
+  <meta property="og:title" content="Curio Coach — think like a scientist"/>
+  <meta property="og:description" content="New scenarios, exam-style questions, feedback that asks rather than tells. Free, no login."/>
+  <meta property="og:image" content="https://curiomindsinc.pages.dev/assets/og-cover.png"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png"/>
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+  <style>*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0D1B3E;--navy:#1B2F5E;--red:#D94F6B;--navy-lt:#2B4A8A;--purple:#6B3FA0;--white:#FFFFFF;--cream:#F0EDE8;--gold:#F5C842;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s8:32px;--s10:40px;--s12:48px;--s16:64px;
+  --t-xs:12px;--t-sm:14px;--t-md:16px;--t-lg:18px;--t-xl:24px;
+  --card:#1C2D57;--card-hi:#233766;--card-lo:#162447;
+  --card-shadow:0 1px 2px rgba(0,0,0,.18),0 8px 24px rgba(0,0,0,.18);
+  --cream-a:rgba(240,237,232,.16);--line:rgba(240,237,232,.10);
+  --dim:rgba(255,255,255,.72);--faint:rgba(255,255,255,.55);
+  --ok:#6EE7A8;--ok-bg:rgba(110,231,168,.10);--hint:#9DB8FF;--hint-bg:rgba(157,184,255,.09);--warn:#FFB86B;--warn-bg:rgba(255,184,107,.10);
+  --hand:'Caveat',cursive;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--white);min-height:100vh;-webkit-font-smoothing:antialiased;line-height:1.5}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* nav: same as about/impact */
+nav{position:sticky;top:0;z-index:100;background:var(--navy);padding:0 2rem;display:flex;align-items:center;gap:1.5rem;height:56px;border-bottom:1px solid rgba(255,255,255,.07)}
+nav .nav-logo{font-weight:900;font-size:1.05rem;color:var(--white);letter-spacing:.04em;white-space:nowrap;margin-right:auto;text-decoration:none}
+nav .nav-logo span{color:var(--red)}
+nav a{font-weight:700;font-size:.82rem;color:rgba(255,255,255,.75);text-decoration:none;letter-spacing:.05em;text-transform:uppercase;transition:color .2s;white-space:nowrap}
+nav a:hover,nav a.active{color:var(--red)}
+@media(max-width:600px){nav{padding:0 1rem;gap:1rem}nav a{font-size:.72rem}}
+
+/* deep-space hero (site2) */
+header.space{position:relative;overflow:hidden;text-align:center;padding:var(--s12) var(--s8) var(--s10);
+  background:radial-gradient(ellipse at 70% 0%,#24205a 0%,transparent 55%),radial-gradient(ellipse at 10% 100%,#2a1850 0%,transparent 55%),linear-gradient(180deg,#0A1430 0%,#0D1B3E 60%,#14224a 100%)}
+.cosmos{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#stars{position:absolute;inset:0;width:100%;height:100%}
+.nebula{position:absolute;inset:-20%;background:radial-gradient(closest-side at 30% 35%,rgba(107,63,160,.22),transparent),radial-gradient(closest-side at 75% 60%,rgba(217,79,107,.14),transparent),radial-gradient(closest-side at 55% 20%,rgba(43,74,138,.25),transparent);filter:blur(30px);animation:nebula 60s linear infinite}
+@keyframes nebula{to{transform:rotate(360deg)}}
+.glow{position:absolute;border-radius:50%;filter:blur(60px);mix-blend-mode:screen;animation:drift 18s ease-in-out infinite alternate}
+.g1{width:380px;height:380px;background:var(--purple);left:-120px;top:-140px;opacity:.4}
+.g2{width:340px;height:340px;background:var(--red);right:-100px;top:40px;opacity:.28;animation-duration:22s}
+@keyframes drift{to{transform:translate(40px,30px) scale(1.08)}}
+.hero-inner{position:relative;z-index:1;max-width:44rem;margin:0 auto}
+.kicker{display:inline-block;font-size:var(--t-xs);font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--cream);background:rgba(255,255,255,.08);border:1px solid var(--cream-a);border-radius:99px;padding:var(--s1) var(--s3)}
+header h1{margin-top:var(--s4);font-size:clamp(32px,4.6vw,48px);font-weight:900;letter-spacing:-.025em;line-height:1.1}
+header h1 span{color:var(--red)}
+header .tagline{margin-top:var(--s3);font-size:var(--t-lg);font-weight:800;color:#E57A90;letter-spacing:-.01em}
+header .sub{margin:var(--s3) auto 0;font-size:var(--t-md);color:var(--dim);max-width:36rem}
+.hand-note{margin-top:var(--s3);font:600 22px var(--hand);color:var(--red);transform:rotate(-2deg)}
+@media(max-width:600px){header.space{padding:var(--s8) var(--s4)}}
+@media(prefers-reduced-motion:reduce){.nebula,.glow{animation:none}}
+
+main{max-width:1180px;margin:0 auto;padding:var(--s10) var(--s6) var(--s16)}
+@media(max-width:600px){main{padding:var(--s6) var(--s3) var(--s12)}}
+
+/* how it works */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s3);margin-bottom:var(--s8);list-style:none;counter-reset:st}
+.steps li{background:var(--card);border:2px solid var(--cream-a);border-radius:16px;padding:var(--s4);box-shadow:var(--card-shadow);font-size:var(--t-sm);color:var(--dim)}
+.steps b{display:block;color:var(--white);font-size:var(--t-md);margin-bottom:var(--s1)}
+.steps .ico{font-size:22px;line-height:1;margin-bottom:var(--s2);display:block}
+@media(max-width:860px){.steps{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.steps{gap:var(--s2);margin-bottom:var(--s6)}.steps li{padding:var(--s3);font-size:var(--t-xs);border-radius:12px}.steps b{font-size:var(--t-sm)}.steps .ico{font-size:18px;margin-bottom:var(--s1)}}
+
+/* layout */
+.app{display:grid;grid-template-columns:290px 1fr;gap:var(--s6);align-items:start}
+@media(max-width:900px){.app{grid-template-columns:1fr}}
+aside{display:flex;flex-direction:column;gap:var(--s4);position:sticky;top:72px;max-height:calc(100vh - 88px);overflow:auto;padding-right:2px}
+@media(max-width:900px){aside{position:static;max-height:none;order:2}.stage{order:1}}
+.panel{background:var(--card);border:2px solid var(--cream-a);border-radius:16px;padding:var(--s4);box-shadow:var(--card-shadow)}
+.ph{font-size:var(--t-xs);font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-bottom:var(--s2)}
+
+/* scenario list */
+.tier{margin-top:var(--s3)}
+.tier:first-child{margin-top:0}
+.tier-h{display:flex;align-items:baseline;gap:var(--s2);font-size:var(--t-sm);font-weight:800;margin-bottom:var(--s1)}
+.tier-h .st{color:var(--gold);letter-spacing:.1em}
+.tier-h small{font-weight:600;color:var(--faint);font-size:var(--t-xs)}
+.sc{display:flex;align-items:center;gap:var(--s2);width:100%;text-align:left;padding:var(--s2) var(--s3);border-radius:10px;border:1px solid transparent;background:none;cursor:pointer;font-size:var(--t-sm);font-weight:700;color:var(--dim);transition:background .15s,color .15s,border-color .15s}
+.sc:hover{background:rgba(255,255,255,.06);color:var(--white)}
+.sc[aria-current=true]{background:var(--card-hi);border-color:var(--cream-a);color:var(--white)}
+.sc .ic{width:24px;text-align:center;flex:none}
+.sc .nm{flex:1;min-width:0}
+.sc .sco{font-size:var(--t-xs);font-weight:800;color:var(--faint);white-space:nowrap}
+.sc .sco.done{color:var(--ok)}
+.sc .next{font-size:10px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--bg);background:var(--gold);padding:1px 6px;border-radius:99px}
+
+/* progress */
+.sk{display:grid;grid-template-columns:22px 78px 1fr 38px;align-items:center;gap:var(--s2);font-size:var(--t-sm);padding:3px 0}
+.sk .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.sk .bar i{display:block;height:100%;border-radius:99px;background:var(--ok);transition:width .4s}
+.sk .v{font-size:var(--t-xs);color:var(--faint);text-align:right;font-weight:700}
+.sk.none .bar i{background:none}
+.calib{margin-top:var(--s3);font-size:var(--t-xs);color:var(--dim);line-height:1.45;border-top:1px solid var(--line);padding-top:var(--s3)}
+.calib b{color:var(--white)}
+.reset{margin-top:var(--s2);font-size:var(--t-xs);font-weight:700;color:var(--faint);background:none;border:0;text-decoration:underline;cursor:pointer;padding:2px 0}
+.reset:hover{color:var(--white)}
+.aist{display:flex;gap:var(--s2);align-items:flex-start;font-size:var(--t-xs);color:var(--dim);line-height:1.45}
+.aist .dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex:none;background:var(--faint)}
+.aist.on .dot{background:var(--ok);box-shadow:0 0 0 3px rgba(110,231,168,.18)}
+
+/* stage */
+.stage{min-width:0;display:flex;flex-direction:column;gap:var(--s4)}
+.start{text-align:center;padding:var(--s8) var(--s6)}
+.start h2{font-size:var(--t-xl);letter-spacing:-.02em}
+.start p{color:var(--dim);margin-top:var(--s2);font-size:var(--t-md)}
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s3);margin-top:var(--s6)}
+@media(max-width:600px){.tiers{grid-template-columns:1fr}}
+.tierbtn{display:flex;flex-direction:column;gap:var(--s1);align-items:center;padding:var(--s5) var(--s4);border-radius:16px;border:2px solid var(--cream-a);background:var(--card-lo);cursor:pointer;transition:transform .2s cubic-bezier(.3,1.4,.5,1),box-shadow .2s,border-color .2s,background .2s}
+.tierbtn:hover{transform:translate(-3px,-3px);border-color:var(--cream);box-shadow:6px 6px 0 var(--red);background:var(--card-hi)}
+.tierbtn:active{transform:none;box-shadow:2px 2px 0 var(--red)}
+.tierbtn .st{color:var(--gold);font-size:var(--t-xl);letter-spacing:.1em}
+.tierbtn b{font-size:var(--t-lg)}
+.tierbtn small{color:var(--faint);font-size:var(--t-sm)}
+.start .note{font-size:var(--t-sm);color:var(--faint);margin-top:var(--s4)}
+
+.scen-h{display:flex;align-items:flex-start;gap:var(--s3);flex-wrap:wrap}
+.scen-h .big{font-size:36px;line-height:1}
+.scen-h h2{font-size:var(--t-xl);letter-spacing:-.02em;line-height:1.2}
+.meta{display:flex;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s1)}
+.chip{font-size:var(--t-xs);font-weight:800;padding:2px var(--s2);border-radius:99px;background:rgba(255,255,255,.07);color:var(--dim);border:1px solid var(--line)}
+.chip.st{color:var(--gold)}
+.story{font-size:var(--t-md);color:rgba(255,255,255,.88);display:flex;flex-direction:column;gap:var(--s2);margin-top:var(--s4);max-width:68ch}
+.story b{color:var(--white)}
+.simlink{display:inline-flex;align-items:center;gap:var(--s2);margin-top:var(--s4);padding:var(--s2) var(--s4);border-radius:12px;border:2px dashed var(--cream-a);font-size:var(--t-sm);font-weight:800;text-decoration:none;color:var(--white);transition:border-color .15s,background .15s}
+.simlink:hover{border-color:var(--cream);background:rgba(255,255,255,.05)}
+.simlink small{font-weight:600;color:var(--faint)}
+
+/* figure: exam paper */
+figure.fig{margin-top:var(--s4);background:#FBF8F2;color:#1B2F5E;border-radius:12px;padding:var(--s4);max-width:640px}
+figure.fig figcaption{font-size:var(--t-sm);font-weight:800;margin-bottom:var(--s2);color:#1B2F5E}
+.fig svg{display:block;width:100%;height:auto}
+.fig table{border-collapse:collapse;width:100%;font-size:var(--t-sm);font-variant-numeric:tabular-nums}
+.fig th,.fig td{border:1px solid #9AA6BF;padding:6px 10px;text-align:center}
+.fig th{background:#EEE8DC;font-weight:800}
+.fig td:first-child{font-weight:700}
+.figbar{display:flex;gap:var(--s2);margin-top:var(--s2)}
+.linkbtn{font-size:var(--t-xs);font-weight:800;background:none;border:0;color:#2B4A8A;text-decoration:underline;cursor:pointer;padding:2px 0}
+.linkbtn:hover{color:#C2405C}
+.tip{position:absolute;pointer-events:none;background:#1B2F5E;color:#fff;font-size:var(--t-xs);font-weight:700;padding:4px 8px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-130%);box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:0;transition:opacity .12s}
+.figwrap{position:relative}
+.dpt{cursor:crosshair}
+
+/* parts */
+.part{background:var(--card);border:2px solid var(--cream-a);border-radius:16px;padding:var(--s5);box-shadow:var(--card-shadow);display:flex;flex-direction:column;gap:var(--s3)}
+.part-h{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
+.part-h .lt{font-weight:900;font-size:var(--t-lg)}
+.part-h .marks{margin-left:auto;font-size:var(--t-xs);font-weight:800;color:var(--faint)}
+.skill{font-size:var(--t-xs);font-weight:900;padding:2px var(--s2);border-radius:99px;background:rgba(217,79,107,.14);color:#F2A1B2;border:1px solid rgba(217,79,107,.35);cursor:help}
+.q{font-size:var(--t-md);font-weight:700;line-height:1.45}
+details.guide{font-size:var(--t-sm);color:var(--dim);border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+details.guide summary{cursor:pointer;padding:var(--s2) var(--s3);font-weight:800;color:var(--dim);list-style:none}
+details.guide summary::-webkit-details-marker{display:none}
+details.guide summary::before{content:'▸ ';color:var(--faint)}
+details.guide[open] summary::before{content:'▾ '}
+details.guide summary:hover{color:var(--white)}
+details.guide div{padding:0 var(--s3) var(--s3);display:flex;flex-direction:column;gap:var(--s2)}
+details.guide .ex{border-left:3px solid var(--purple);padding-left:var(--s3)}
+details.guide .ex i{color:var(--faint)}
+
+.choices{display:flex;flex-direction:column;gap:var(--s2);border:0;min-width:0}
+.choice{display:flex;align-items:center;gap:var(--s3);padding:var(--s2) var(--s3);border-radius:10px;border:1px solid var(--cream-a);background:var(--card-lo);cursor:pointer;font-weight:700;font-size:var(--t-sm);transition:border-color .15s,background .15s}
+.choice:hover{border-color:var(--cream)}
+.choice input{accent-color:var(--red);width:16px;height:16px}
+.choice:has(input:checked){border-color:var(--red);background:rgba(217,79,107,.10)}
+.fld{display:flex;flex-direction:column;gap:var(--s1)}
+.fld label{font-size:var(--t-xs);font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);display:flex;gap:var(--s2);align-items:center}
+.fld label .k{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:rgba(255,255,255,.1);color:var(--white);font-size:11px;letter-spacing:0}
+textarea{font:inherit;font-size:var(--t-md);line-height:1.5;color:var(--white);background:rgba(0,0,0,.22);border:1px solid var(--cream-a);border-radius:10px;padding:var(--s2) var(--s3);min-height:76px;resize:vertical;transition:border-color .15s,box-shadow .15s}
+textarea::placeholder{color:rgba(255,255,255,.38)}
+textarea:hover{border-color:rgba(240,237,232,.3)}
+textarea:focus{outline:none;border-color:var(--cream);box-shadow:0 0 0 3px rgba(240,237,232,.12)}
+.boxfb{font-size:var(--t-xs);font-weight:800;min-height:0}
+.boxfb.ok{color:var(--ok)}
+
+.self{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;font-size:var(--t-sm);color:var(--dim);font-weight:700}
+.seg{display:inline-flex;border:1px solid var(--cream-a);border-radius:10px;overflow:hidden}
+.seg button{min-width:36px;height:32px;padding:0 var(--s2);background:none;border:0;border-left:1px solid var(--line);cursor:pointer;font-weight:800;font-size:var(--t-sm);color:var(--dim);transition:background .15s,color .15s}
+.seg button:first-child{border-left:0}
+.seg button:hover{background:rgba(255,255,255,.07);color:var(--white)}
+.seg button[aria-pressed=true]{background:var(--cream);color:var(--bg)}
+.act{display:flex;gap:var(--s3);align-items:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:var(--s2);height:40px;padding:0 var(--s5);border-radius:12px;border:2px solid var(--cream);background:var(--red);color:var(--white);font-weight:900;font-size:var(--t-md);cursor:pointer;box-shadow:0 3px 0 var(--cream);transition:transform .15s,box-shadow .15s,filter .15s}
+.btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 5px 0 var(--cream);filter:brightness(1.06)}
+.btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--cream)}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:0 3px 0 rgba(240,237,232,.4)}
+.btn.ghost{background:transparent;border-color:var(--cream-a);box-shadow:none;font-size:var(--t-sm);height:36px;padding:0 var(--s4)}
+.btn.ghost:hover:not(:disabled){border-color:var(--cream);box-shadow:none;background:rgba(255,255,255,.05)}
+.why{font-size:var(--t-xs);color:var(--faint)}
+
+/* feedback */
+.fb{display:flex;flex-direction:column;gap:var(--s2);border-top:1px solid var(--line);padding-top:var(--s3);animation:pop .25s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(4px)}}
+@media(prefers-reduced-motion:reduce){.fb{animation:none}}
+.score{display:flex;align-items:baseline;gap:var(--s3);flex-wrap:wrap}
+.score .n{font-size:var(--t-xl);font-weight:900;letter-spacing:-.02em}
+.score .n small{font-size:var(--t-sm);color:var(--faint);font-weight:700}
+.score .cal{font-size:var(--t-sm);color:var(--dim)}
+.got{display:flex;flex-direction:column;gap:var(--s1);font-size:var(--t-sm)}
+.got div{color:var(--ok)}
+.got .ai{color:#B7F5D4}
+.hint{border-radius:12px;padding:var(--s3);background:var(--hint-bg);border:1px solid rgba(157,184,255,.25);font-size:var(--t-sm);display:flex;flex-direction:column;gap:var(--s2)}
+.hint.mis{background:var(--warn-bg);border-color:rgba(255,184,107,.3)}
+.hint .rh{display:flex;align-items:center;gap:var(--s2);font-size:var(--t-xs);font-weight:900;letter-spacing:.04em;color:var(--hint)}
+.hint.mis .rh{color:var(--warn)}
+.hint .rh .in{color:var(--faint);font-weight:700;letter-spacing:0}
+.hint p{color:var(--white);line-height:1.5}
+.more{align-self:flex-start;font-size:var(--t-xs);font-weight:800;padding:4px 10px;border-radius:8px;border:1px solid rgba(157,184,255,.35);background:none;color:var(--hint);cursor:pointer;transition:background .15s}
+.more:hover{background:rgba(157,184,255,.12)}
+.ailine{font-size:var(--t-xs);color:var(--faint);display:flex;gap:var(--s2);align-items:center}
+.spin{width:12px;height:12px;border-radius:50%;border:2px solid rgba(255,255,255,.2);border-top-color:var(--white);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.done-card{background:linear-gradient(135deg,rgba(107,63,160,.35),rgba(217,79,107,.22));border:2px solid var(--cream);border-radius:16px;padding:var(--s5);display:flex;flex-direction:column;gap:var(--s3)}
+.done-card h3{font-size:var(--t-xl);letter-spacing:-.02em}
+.done-card .tot{color:var(--gold);font-weight:900}
+.done-card p{color:var(--dim);font-size:var(--t-md)}
+
+.privacy{margin-top:var(--s10);font-size:var(--t-sm);color:var(--faint);max-width:72ch;line-height:1.6}
+.privacy b{color:var(--dim)}
+#cer-sess{min-height:0}
+footer{text-align:center;padding:var(--s8) var(--s4);font-size:var(--t-sm);font-weight:600;color:rgba(255,255,255,.5);border-top:1px solid rgba(255,255,255,.07)}
+footer span{color:var(--red)}
+footer a{color:rgba(255,255,255,.6)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* chapters */
+#list-h{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
+#list-h .chn{font-size:var(--t-sm);letter-spacing:0;text-transform:none;color:var(--white);font-weight:900}
+.back{font-size:var(--t-xs);font-weight:800;letter-spacing:0;text-transform:none;background:none;border:0;color:var(--dim);cursor:pointer;padding:2px 0;text-decoration:underline;text-underline-offset:3px}
+.back:hover{color:var(--white)}
+.crumb{display:flex;align-items:center;gap:var(--s2);margin-bottom:var(--s3);color:var(--faint);font-size:var(--t-xs)}
+.start .crumb{justify-content:center}
+.subj{margin-top:var(--s6);text-align:left}
+.subj-h{font-size:var(--t-sm);font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin-bottom:var(--s3)}
+.chaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--s3)}
+.chap{display:flex;gap:var(--s3);align-items:flex-start;text-align:left;padding:var(--s4);border-radius:16px;border:2px solid var(--cream-a);background:var(--card-lo);cursor:pointer;transition:transform .2s cubic-bezier(.3,1.4,.5,1),box-shadow .2s,border-color .2s,background .2s}
+.chap:hover{transform:translate(-3px,-3px);border-color:var(--cream);box-shadow:6px 6px 0 var(--red);background:var(--card-hi)}
+.chap:active{transform:none;box-shadow:2px 2px 0 var(--red)}
+.chap .ci{font-size:32px;line-height:1}
+.chap .ct{display:flex;flex-direction:column;gap:var(--s1);min-width:0;flex:1}
+.chap b{font-size:var(--t-lg);letter-spacing:-.01em}
+.chap small{font-size:var(--t-xs);font-weight:800;color:var(--gold)}
+.chap .cb{font-size:var(--t-sm);color:var(--dim);line-height:1.45}
+.chap .cp{display:flex;align-items:center;gap:var(--s2);margin-top:var(--s2);font-size:var(--t-xs);font-weight:800;color:var(--faint)}
+.chap .bar{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.chap .bar i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.fig .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+</style>
+<style id="nav-coach">
+/* 4 nav links (Simulations · Coach · Impact · About) fit a 360 px phone */
+@media (max-width:600px){
+  nav{padding:0 12px !important;gap:12px !important}
+  nav .nav-logo{font-size:.84rem !important;letter-spacing:0 !important}
+  nav a:not(.nav-logo){display:block !important;font-size:.64rem !important;letter-spacing:.02em !important}
+}
+@media (max-width:374px){nav{gap:9px !important}nav a:not(.nav-logo){font-size:.6rem !important;letter-spacing:0 !important}}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">Curio<span>Minds</span>.inc</a>
+  <a href="index.html">Simulations</a>
+  <a href="coach.html" class="active">Coach</a>
+  <a href="impact.html">Impact</a>
+  <a href="about.html">About</a>
+</nav>
+
+<header class="space">
+  <div class="cosmos" aria-hidden="true"><div class="nebula"></div><div class="glow g1"></div><div class="glow g2"></div><canvas id="stars"></canvas></div>
+  <div class="hero-inner">
+    <span class="kicker" id="kicker">Chapter by chapter</span>
+    <h1>Curio <span>Coach</span></h1>
+    <p class="tagline">From simulations to thinking like a scientist</p>
+    <p class="sub">New situations you have not seen before, exam-style questions, and feedback that asks you questions instead of handing you the answer.</p>
+    <p class="hand-note" aria-hidden="true">guess your mark first ✦</p>
+  </div>
+</header>
+
+<main>
+  <ol class="steps" aria-label="How Curio Coach works">
+    <li><span class="ico" aria-hidden="true">🧩</span><b>A new scenario</b>A story, graph or table you have not seen in the sim.</li>
+    <li><span class="ico" aria-hidden="true">✍️</span><b>Answer like an exam</b>Describe, explain, predict, suggest, evaluate.</li>
+    <li><span class="ico" aria-hidden="true">🎯</span><b>Guess your mark</b>Then see how close you were. Knowing what you know is a skill.</li>
+    <li><span class="ico" aria-hidden="true">🪜</span><b>Hints, not answers</b>Fix it yourself, then Coach picks your next challenge.</li>
+  </ol>
+
+  <div class="app">
+    <aside aria-label="Scenarios and progress">
+      <div class="panel"><div class="ph" id="list-h">Chapters</div><div id="list"></div></div>
+      <div class="panel" id="prog-panel"><div class="ph">My progress</div><div id="prog"></div></div>
+      <div class="panel"><div id="aist" class="aist"><span class="dot"></span><span>Checking for AI feedback…</span></div></div>
+    </aside>
+    <section class="stage" id="stage" aria-live="polite"></section>
+  </div>
+
+  <p class="privacy"><b>Privacy.</b> No login and no names. Your answers and progress stay in this browser. When AI feedback is on, the text of an answer is sent to an AI model on Cloudflare to compare it with the marking points; it is not stored. Please do not type your name or personal details in your answers. If your teacher gives you a class code, <b>👥 Join class session</b> sends your answers and first name to your teacher (deleted after 14 days).</p>
+</main>
+
+<footer>
+  © 2026 <span>CurioMinds.inc</span> &nbsp;·&nbsp; Where concepts click. &nbsp;·&nbsp; <a href="https://www.instagram.com/curiominds.inc" target="_blank" rel="noopener">Instagram</a> &nbsp;·&nbsp; <a href="https://www.youtube.com/@Curiominds.inc88" target="_blank" rel="noopener">YouTube</a> &nbsp;·&nbsp; <a href="https://www.tiktok.com/@curiominds.inc" target="_blank" rel="noopener">TikTok</a>
+</footer>
+
+<script>/* ═══ Class CER sessions: shared by every sim with a CER write-up (pilot: Photosynthesis Lab) ═══
+   Students: 👥 Join class session (join code + first name). Every ✔ Check (and 📌 Submit final) is sent in the
+   background to a Google Sheet (Apps Script web app, see teacher-sessions/). Nothing changes when not in a session,
+   and the sim still works offline: only the saving needs the internet.
+   Teachers: 👩‍🏫 Teacher → start a session (join code for the board + a PIN), or view one (code + PIN): a class
+   summary, each student's latest attempt, their history, 🙈 hide names for projecting. Refreshes every 20 s.
+   Plain script (no imports) so it works in concatenated and ES-module sims. Exposes window.CERSession:
+     CERSession.init({ sim: 'photosynthesis', name: 'Photosynthesis Lab' })
+     CERSession.mount(el, ctx)  ctx = { inv: 'L', invName: 'light', lvl: 'o' }  → the join bar (call after each re-render)
+     CERSession.attempt({ inv, invName, lvl, claim, evidence, reasoning, fb, final })  fb = { C: [...], E: [...], R: [...] } items { k, id, r|t }
+     CERSession.active() → true when this device is in a session */
+(() => {
+  'use strict';
+  const URL_ = 'https://script.google.com/macros/s/AKfycbw5vRolOEdIFgGCn7Ud8ikVa0qQVm4UijGsh4Hgy-BsePgvxcWyxa9hdDs30rMpdKusyg/exec';
+  const KEY = 'cer-sess-v1', DEVK = 'cer-sess-dev', TEACH = 'cer-sess-teach', NK = 'cer-sess-n';
+  const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const strip = s => String(s || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private window */ } } };
+  const ss = { get(k, d) { try { const v = sessionStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* */ } } };
+  let dev = ls.get(DEVK, ''); if (!dev) { dev = Math.random().toString(36).slice(2, 10); ls.set(DEVK, dev); }
+  const normCode = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^([A-Z]+)(\d+)$/, '$1-$2');
+  // a hint shortened at a word boundary (the Sheet keeps ~5 hints per try)
+  const short = (s, n) => s.length <= n ? s : s.slice(0, n).replace(/\s+\S*$/, '') + '…';
+  const timeAgo = t => { const s = Math.max(0, (Date.now() - t) / 1000); return s < 60 ? 'just now' : s < 3600 ? `${Math.floor(s / 60)} min ago` : `${Math.floor(s / 3600)} h ago`; };
+
+  async function call(body, tries = 1) {
+    let last = { ok: false, err: 'No internet connection' };
+    for (let i = 0; i < tries; i++) {
+      try {
+        const r = await fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+        last = await r.json();
+        if (last.ok || !last.retry) return last;
+      } catch (e) { last = { ok: false, err: 'No internet connection' }; }
+      await new Promise(r => setTimeout(r, 1500 * 2 ** i + Math.random() * 800));
+    }
+    return last;
+  }
+
+  // ─── state ───────────────────────────────────────────────────────────────
+  const W0 = { check: '✔ Check my CER', where: 'under ✍️ Write it up', what: 'claim, evidence and reasoning', what2: 'the hints the sim gave them', title: 'Class CER session', final: true };
+  const S = { w: W0, sim: '', name: '', sess: ls.get(KEY, null), el: null, ctx: null, status: '', statusK: '', checked: {}, final: {} };
+  function setStatus(t, k) { S.status = t; S.statusK = k || ''; const st = S.el && S.el.querySelector('.cs-st'); if (st) { st.textContent = t; st.className = 'cs-st ' + S.statusK; } }
+
+  // ─── student: join bar above the CER boxes ───────────────────────────────
+  function bar() {
+    if (!S.el) return;
+    const s = S.sess;
+    if (!s) {
+      S.el.innerHTML = `<div class="cs-bar"><button class="cs-btn cs-join" type="button">👥 Join class session</button><button class="cs-link cs-teach" type="button">👩‍🏫 Teacher</button></div>`;
+      S.el.querySelector('.cs-join').onclick = joinForm;
+    } else {
+      const k = S.ctx ? S.ctx.inv + S.ctx.lvl : '', canFinal = !!S.checked[k];
+      S.el.innerHTML = `<div class="cs-bar on"><span class="cs-who">👥 <b>${esc(s.code)}</b> · ${esc(s.name)}</span><span class="cs-st ${S.statusK}">${esc(S.status || 'Each ' + S.w.check.replace(/ my CER$/, '') + ' is sent to your teacher')}</span>
+        <button class="cs-link cs-leave" type="button">Leave</button></div>
+        <button class="cs-btn cs-final${S.final[k] ? ' done' : ''}" type="button" ${canFinal ? '' : 'disabled'} title="${canFinal ? '' : 'Press ' + S.w.check + ' first'}">${S.final[k] ? '📌 Submitted ✓ · submit again after changes' : '📌 Submit as my final answer'}</button>`;
+      S.el.querySelector('.cs-leave').onclick = () => { S.sess = null; ls.set(KEY, null); S.status = ''; bar(); };
+      const fin = S.el.querySelector('.cs-final'); if (fin) fin.onclick = () => S.onFinal && S.onFinal();
+    }
+    const fb = S.el.querySelector('.cs-final'); if (fb && !S.w.final) fb.remove();
+    const t = S.el.querySelector('.cs-teach'); if (t) t.onclick = teacher;
+  }
+  function joinForm() {
+    S.el.innerHTML = `<form class="cs-form"><div class="cs-h">👥 Join your class</div>
+      <label>Class code <input name="code" autocomplete="off" autocapitalize="characters" placeholder="e.g. KITE-42" maxlength="12" required></label>
+      <label>First name <input name="fname" autocomplete="given-name" placeholder="first name only" maxlength="20" required></label>
+      <div class="cs-row"><button class="cs-btn" type="submit">Join</button><button class="cs-link" type="button" data-x>Cancel</button></div>
+      <div class="cs-note">Only your <b>first name</b> and what you write here are sent to your teacher. Deleted after 14 days.</div><div class="cs-err" aria-live="polite"></div></form>`;
+    const f = S.el.querySelector('form');
+    f.querySelector('[data-x]').onclick = bar;
+    f.elements.code.focus();
+    f.onsubmit = async e => {
+      e.preventDefault();
+      const code = normCode(f.elements.code.value), name = f.elements.fname.value.trim().split(/\s+/)[0].slice(0, 20);
+      const err = f.querySelector('.cs-err'), btn = f.querySelector('[type=submit]');
+      if (!code || !name) { err.textContent = 'Type the class code and your first name.'; return; }
+      btn.disabled = true; btn.textContent = 'Joining…'; err.textContent = '';
+      const r = await call({ action: 'check', code }, 2);
+      btn.disabled = false; btn.textContent = 'Join';
+      if (!r.ok) { err.textContent = r.err || 'Could not join.'; return; }
+      S.sess = { code, name }; ls.set(KEY, S.sess); S.status = 'Joined ✓ Each ' + S.w.check.replace(/ my CER$/, '') + ' is sent to your teacher'; S.statusK = 'ok'; bar();
+    };
+  }
+
+  // ─── student: send an attempt (queued, retried) ──────────────────────────
+  const Q = []; let busy = false;
+  const partOf = items => items.some(i => i.k === 'bad') ? 'bad' : items.some(i => i.k === 'warn') ? 'warn' : 'ok';
+  function attempt(a) {
+    if (!S.sess) return;
+    const k = a.inv + a.lvl, nk = ls.get(NK, {}), nkey = S.sess.code + ':' + S.sim + ':' + a.inv;
+    nk[nkey] = (nk[nkey] || 0) + 1; ls.set(NK, nk);
+    const flags = [];
+    for (const s of ['C', 'E', 'R']) for (const it of (a.fb && a.fb[s]) || []) if (it.k !== 'ok' && it.id && flags.length < 5) flags.push(`${s}:${it.id}:${short(strip(it.t || (it.r && it.r[0])).replace(/,/g, '‚').replace(/\|/g, '/'), 58)}`);
+    Q.push({ action: 'save', code: S.sess.code, name: S.sess.name, dev, sim: S.sim, inv: a.invName || a.inv, lvl: a.lvl,
+      claim: a.claim || '', evidence: a.evidence || '', reasoning: a.reasoning || '',
+      c: a.fb ? partOf(a.fb.C) : '', e: a.fb ? partOf(a.fb.E) : '', r: a.fb ? partOf(a.fb.R) : '', flags, n: nk[nkey], final: !!a.final });
+    S.checked[k] = true; if (a.final) S.final[k] = true; else delete S.final[k];
+    bar(); pump();
+  }
+  async function pump() {
+    if (busy || !Q.length) return;
+    busy = true; setStatus('Sending to your teacher…', 'busy');
+    while (Q.length) {
+      const r = await call(Q[0], 4);
+      if (r.ok) { Q.shift(); setStatus(`Sent ✓ ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`, 'ok'); continue; }
+      if (/No class session/.test(r.err || '')) { Q.length = 0; S.sess = null; ls.set(KEY, null); bar(); setStatus(''); alertBar('That class session has ended (codes last 14 days). Ask your teacher for a new code.'); break; }
+      setStatus('Not sent yet: will try again', 'bad');
+      await new Promise(res => setTimeout(res, 8000));
+    }
+    busy = false;
+  }
+  function alertBar(t) { if (!S.el) return; const d = document.createElement('div'); d.className = 'cs-err'; d.textContent = t; S.el.appendChild(d); }
+
+  // ─── teacher ─────────────────────────────────────────────────────────────
+  let T = null;   // the open teacher overlay
+  function teacher() {
+    close();
+    T = { el: document.createElement('div'), code: '', pin: '', data: null, inv: '', hide: false, open: {}, timer: 0, next: 0 };
+    T.el.className = 'cs-ov'; T.el.setAttribute('role', 'dialog'); T.el.setAttribute('aria-label', 'Teacher: class CER session');
+    document.body.appendChild(T.el);
+    const saved = ss.get(TEACH, null);
+    if (saved && saved.sim === S.sim) { T.code = saved.code; T.pin = saved.pin; load(); } else home();
+    T.el.addEventListener('click', e => { if (e.target === T.el) close(); });
+  }
+  function close() { if (T) { clearInterval(T.timer); T.el.remove(); T = null; } }
+  const shell = (body, wide) => `<div class="cs-card${wide ? ' wide' : ''}"><button class="cs-x" type="button" aria-label="Close">✕</button>${body}</div>`;
+  function wire() { const x = T.el.querySelector('.cs-x'); if (x) x.onclick = close; }
+  function home(msg) {
+    T.el.innerHTML = shell(`<div class="cs-h">👩‍🏫 ${esc(S.w.title)} · ${esc(S.name)}</div>
+      <p class="cs-p">Students join with a <b>class code</b> and their <b>first name</b>. Each time they press ${esc(S.w.check)}, you see their ${esc(S.w.what)} here, with ${esc(S.w.what2)}.</p>
+      <button class="cs-btn big" type="button" data-start>▶ Start a new class session</button>
+      <div class="cs-or">or open one you started</div>
+      <form class="cs-form inline"><input name="code" placeholder="class code" autocomplete="off" maxlength="12" value="${esc(T.code)}" required><input name="pin" placeholder="PIN" inputmode="numeric" maxlength="4" required><button class="cs-btn" type="submit">Open</button></form>
+      <div class="cs-err" aria-live="polite">${esc(msg || '')}</div>
+      <div class="cs-note">First names only. Sessions and answers are deleted after 14 days. Check your school's guidance before collecting students' work.</div>`);
+    wire(); T.el.querySelector('[data-start]').focus();
+    T.el.querySelector('[data-start]').onclick = async e => {
+      const b = e.target; b.disabled = true; b.textContent = 'Starting…';
+      const r = await call({ action: 'start', sim: S.sim }, 2);
+      if (!r.ok) { b.disabled = false; b.textContent = '▶ Start a new class session'; T.el.querySelector('.cs-err').textContent = r.err || 'Could not start: check the internet connection.'; return; }
+      T.code = r.code; T.pin = r.pin; ss.set(TEACH, { code: r.code, pin: r.pin, sim: S.sim });
+      T.el.innerHTML = shell(`<div class="cs-h">✅ Session started</div>
+        <div class="cs-code"><small>Put this on the board</small><b>${esc(r.code)}</b></div>
+        <div class="cs-pin"><small>Your PIN · keep it to yourself</small><b>${esc(r.pin)}</b></div>
+        <p class="cs-p">Students tap <b>👥 Join class session</b> ${esc(S.w.where)}, type the code and their first name. You need the code <b>and</b> the PIN to open this class view again (for 14 days).</p>
+        <button class="cs-btn big" type="button" data-go>Open the class view</button>`);
+      wire(); T.el.querySelector('[data-go]').onclick = load;
+    };
+    const f = T.el.querySelector('form');
+    f.onsubmit = e => { e.preventDefault(); T.code = normCode(f.elements.code.value); T.pin = f.elements.pin.value.trim(); load(); };
+  }
+  async function load(quiet) {
+    if (!T) return;
+    if (!quiet) T.el.innerHTML = shell('<div class="cs-h">Loading the class…</div>');
+    wire();
+    const r = await call({ action: 'read', code: T.code, pin: T.pin }, 2);
+    if (!T) return;
+    if (!r.ok) { if (!quiet) { ss.set(TEACH, null); home(r.err); } return; }
+    ss.set(TEACH, { code: T.code, pin: T.pin, sim: S.sim });
+    T.data = r;
+    draw();
+    clearInterval(T.timer); T.next = Date.now() + 20000;
+    T.timer = setInterval(() => { if (!T) return; const left = Math.ceil((T.next - Date.now()) / 1000); const c = T.el.querySelector('.cs-cd'); if (c) c.textContent = left > 0 ? `refresh in ${left} s` : 'refreshing…'; if (left <= 0) { T.next = Date.now() + 20000; load(true); } }, 1000);
+  }
+  function draw() {
+    const rows = T.data.rows.filter(r => r.sim === S.sim || !r.sim);
+    const invs = [...new Set(rows.map(r => r.inv))];
+    if (!T.inv || !invs.includes(T.inv)) T.inv = invs.sort((a, b) => rows.filter(r => r.inv === b).length - rows.filter(r => r.inv === a).length)[0] || '';
+    const mine = rows.filter(r => r.inv === T.inv);
+    // latest per device; names numbered when two students share a first name
+    const by = {}; for (const r of mine) (by[r.dev] ||= []).push(r);
+    const studs = Object.values(by).map(a => { a.sort((x, y) => x.t - y.t); return { dev: a[0].dev, name: a[a.length - 1].name, hist: a, last: a[a.length - 1], final: a.some(x => x.final) }; }).sort((a, b) => a.name.localeCompare(b.name));
+    const seen = {}; for (const s of studs) { seen[s.name] = (seen[s.name] || 0) + 1; s.label = seen[s.name] > 1 ? `${s.name} (${seen[s.name]})` : s.name; }
+    studs.forEach((s, i) => { s.anon = `Student ${i + 1}`; });
+    const n = studs.length, pct = k => n ? Math.round(studs.filter(s => s.last[k] === 'ok').length / n * 100) : 0;
+    const fl = {}; for (const s of studs) for (const f of s.last.flags) { const [part, id, ...txt] = f.split(':'); const key = part + ':' + id; (fl[key] ||= { part, txt: txt.join(':'), n: 0 }).n++; }
+    const top = Object.values(fl).sort((a, b) => b.n - a.n).slice(0, 3);
+    const chip = (k, v) => `<span class="cs-c ${v || 'none'}" title="${{ ok: 'happy', warn: 'a hint', bad: 'needs work' }[v] || 'not checked'}">${k}${{ ok: '✅', warn: '💡', bad: '❌' }[v] || '·'}</span>`;
+    const who = s => T.hide ? s.anon : esc(s.label);
+    const body = studs.map(s => {
+      const L = s.last, op = T.open[s.dev];
+      return `<tr class="cs-r${op ? ' open' : ''}" data-dev="${esc(s.dev)}"><td>${who(s)}</td><td class="cs-chips">${chip('C', L.c)}${chip('E', L.e)}${chip('R', L.r)}</td><td>${s.hist.length}</td><td>${s.final ? '📌' : ''}</td><td class="cs-t">${timeAgo(L.t)}</td></tr>` +
+        (op ? `<tr class="cs-d"><td colspan="5"><div class="cs-ans"><p><b class="t-C">C</b> ${esc(L.claim) || '<i>empty</i>'}</p><p><b class="t-E">E</b> ${esc(L.evidence) || '<i>empty</i>'}</p><p><b class="t-R">R</b> ${esc(L.reasoning) || '<i>empty</i>'}</p>
+          ${L.flags.length ? `<div class="cs-hints">Hints shown: ${L.flags.map(f => `<span>${esc(f.split(':').slice(2).join(':'))}</span>`).join('')}</div>` : ''}
+          <div class="cs-hist">${s.hist.map((h, i) => `<span title="${esc(new Date(h.t).toLocaleTimeString())}">#${i + 1} ${chip('C', h.c)}${chip('E', h.e)}${chip('R', h.r)}${h.final ? '📌' : ''}</span>`).join('')}</div></div></td></tr>` : '');
+    }).join('');
+    T.el.innerHTML = shell(`<div class="cs-top"><div class="cs-h">👩‍🏫 ${esc(T.data.session.code)} · ${esc(S.name)}</div><span class="cs-cd"></span></div>
+      ${invs.length > 1 ? `<div class="cs-tabs">${invs.map(v => `<button type="button" class="${v === T.inv ? 'on' : ''}" data-inv="${esc(v)}">${esc(v)}</button>`).join('')}</div>` : ''}
+      <div class="cs-sum"><div><b>${n}</b><small>students</small></div><div><b>${pct('c')}%</b><small>Claim ✅</small></div><div><b>${pct('e')}%</b><small>Evidence ✅</small></div><div><b>${pct('r')}%</b><small>Reasoning ✅</small></div><div><b>${studs.filter(s => s.final).length}</b><small>📌 final</small></div></div>
+      ${top.length ? `<div class="cs-mis"><div class="cs-sh">Most common hints right now</div>${top.map(t => `<div class="cs-mi"><b>${t.n}</b><span class="t-${t.part}">${t.part}</span>${esc(t.txt)}</div>`).join('')}</div>` : ''}
+      <div class="cs-tools"><button type="button" class="cs-btn small" data-hide aria-pressed="${T.hide}">🙈 ${T.hide ? 'Show names' : 'Hide names'}</button><button type="button" class="cs-btn small" data-ref>↻ Refresh</button><button type="button" class="cs-link" data-new>Start another session</button></div>
+      ${n ? `<div class="cs-tw"><table class="cs-tab"><thead><tr><th>student</th><th>latest check</th><th>tries</th><th>final</th><th>updated</th></tr></thead><tbody>${body}</tbody></table></div><div class="cs-note">Tap a student to see their latest answer and every try.</div>` : `<div class="cs-empty">No answers yet. Students: 👥 Join class session → code <b>${esc(T.data.session.code)}</b> → their first name → ${esc(S.w.check)}.</div>`}
+      <div class="cs-note">Answers are deleted 14 days after the session started.</div>`, true);
+    wire();
+    T.el.querySelectorAll('[data-inv]').forEach(b => b.onclick = () => { T.inv = b.dataset.inv; draw(); });
+    T.el.querySelectorAll('.cs-r').forEach(r => r.onclick = () => { T.open[r.dataset.dev] = !T.open[r.dataset.dev]; draw(); });
+    T.el.querySelector('[data-hide]').onclick = () => { T.hide = !T.hide; draw(); };
+    T.el.querySelector('[data-ref]').onclick = () => { T.next = Date.now() + 20000; load(true); };
+    T.el.querySelector('[data-new]').onclick = () => { clearInterval(T.timer); ss.set(TEACH, null); T.code = ''; T.pin = ''; home(); };
+  }
+  addEventListener('keydown', e => { if (e.key === 'Escape' && T) close(); });
+
+  // ─── styles (use the sim's colours when it has them) ─────────────────────
+  const css = `
+.cs-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 2px 0 6px; }
+.cs-bar.on { padding: 6px 8px; border-radius: 10px; background: rgba(110, 231, 168, .08); border: 1px solid rgba(110, 231, 168, .25); font-size: 12.5px; }
+.cs-who b { color: var(--ok, #6ee7a8); letter-spacing: .04em; }
+.cs-st { color: var(--dim, #a9b8cc); font-size: 11.5px; flex: 1; min-width: 120px; }
+.cs-st.ok { color: var(--ok, #6ee7a8); } .cs-st.bad { color: var(--red, #ff6b6b); } .cs-st.busy { color: var(--gold, #ffd166); }
+.cs-btn { font: inherit; font-weight: 800; font-size: 13px; padding: 7px 14px; border-radius: 10px; border: 1px solid var(--edge, rgba(255,255,255,.14)); background: var(--panel-2, rgba(255,255,255,.09)); color: var(--text, #eef4fb); cursor: pointer; transition: background .15s, transform .1s; }
+.cs-btn:hover:not(:disabled) { background: rgba(255,255,255,.16); } .cs-btn:active:not(:disabled) { transform: translateY(1px); }
+.cs-btn:disabled { opacity: .45; cursor: not-allowed; }
+.cs-btn:focus-visible, .cs-link:focus-visible, .cs-form input:focus-visible { outline: 2px solid var(--acc, #8ee26b); outline-offset: 2px; }
+.cs-btn.big { width: 100%; padding: 11px 16px; font-size: 15px; background: var(--acc, #8ee26b); color: var(--acc-ink, #0f2a06); border-color: transparent; }
+.cs-btn.small { padding: 5px 10px; font-size: 12px; }
+.cs-join { border-style: dashed; }
+.cs-final { width: 100%; margin: 0 0 6px; } .cs-final.done { border-color: rgba(110,231,168,.5); color: var(--ok, #6ee7a8); }
+.cs-link { font: inherit; font-size: 12px; font-weight: 700; background: none; border: 0; color: var(--dim, #a9b8cc); text-decoration: underline; cursor: pointer; padding: 4px; }
+.cs-link:hover { color: var(--text, #fff); } .cs-teach { margin-left: auto; }
+.cs-form { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 12px; background: rgba(0,0,0,.22); border: 1px solid var(--edge, rgba(255,255,255,.12)); margin-bottom: 8px; }
+.cs-form label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; font-weight: 700; color: var(--dim, #a9b8cc); }
+.cs-form input { font: inherit; font-size: 15px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--edge, rgba(255,255,255,.2)); background: rgba(0,0,0,.3); color: var(--text, #fff); }
+.cs-form.inline { flex-direction: row; flex-wrap: wrap; background: none; border: 0; padding: 0; }
+.cs-form.inline input { flex: 1 1 110px; min-width: 0; }
+.cs-row { display: flex; gap: 8px; align-items: center; }
+.cs-h { font-size: 15px; font-weight: 900; } .cs-sh { font-size: 11px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: var(--dim, #a9b8cc); margin-bottom: 4px; }
+.cs-note { font-size: 11.5px; color: var(--faint, #8193aa); line-height: 1.4; }
+.cs-err { font-size: 12.5px; color: var(--red, #ff6b6b); font-weight: 700; min-height: 0; }
+.cs-err:empty { display: none; }
+.cs-ov { position: fixed; inset: 0; z-index: 9999; background: rgba(4, 8, 16, .72); display: grid; place-items: center; padding: 12px; font-family: var(--font, Nunito, system-ui, sans-serif); color: var(--text, #eef4fb); }
+.cs-card { position: relative; width: min(440px, 100%); max-height: calc(100vh - 24px); overflow: auto; display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 16px; background: #131c2e; border: 1px solid var(--edge, rgba(255,255,255,.14)); box-shadow: 0 18px 50px rgba(0,0,0,.5); }
+.cs-card.wide { width: min(760px, 100%); }
+.cs-x { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: rgba(255,255,255,.08); color: inherit; font-size: 15px; cursor: pointer; }
+.cs-x:hover { background: rgba(255,255,255,.16); }
+.cs-p { font-size: 13.5px; line-height: 1.45; color: var(--dim, #c9d6e6); }
+.cs-or { text-align: center; font-size: 12px; color: var(--faint, #8193aa); }
+.cs-code, .cs-pin { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px; border-radius: 12px; background: rgba(0,0,0,.25); }
+.cs-code small, .cs-pin small { font-size: 12px; color: var(--dim, #a9b8cc); font-weight: 700; }
+.cs-code b { font-size: 40px; letter-spacing: .08em; color: var(--gold, #ffd166); } .cs-pin b { font-size: 26px; letter-spacing: .2em; }
+.cs-top { display: flex; align-items: baseline; gap: 10px; padding-right: 36px; } .cs-cd { font-size: 11.5px; color: var(--faint, #8193aa); margin-left: auto; }
+.cs-tabs { display: flex; gap: 6px; flex-wrap: wrap; } .cs-tabs button { font: inherit; font-size: 12.5px; font-weight: 800; padding: 5px 12px; border-radius: 99px; border: 1px solid var(--edge, rgba(255,255,255,.14)); background: none; color: var(--dim, #a9b8cc); cursor: pointer; }
+.cs-tabs button.on { background: var(--acc, #8ee26b); color: var(--acc-ink, #0f2a06); border-color: transparent; }
+.cs-sum { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.cs-sum div { display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border-radius: 10px; background: rgba(255,255,255,.05); }
+.cs-sum b { font-size: 20px; } .cs-sum small { font-size: 10.5px; color: var(--dim, #a9b8cc); font-weight: 700; text-align: center; }
+.cs-mis { padding: 10px; border-radius: 10px; background: rgba(255, 209, 102, .07); border: 1px solid rgba(255, 209, 102, .2); }
+.cs-mi { display: flex; gap: 8px; align-items: baseline; font-size: 12.5px; line-height: 1.35; padding: 2px 0; }
+.cs-mi b { min-width: 22px; text-align: right; color: var(--gold, #ffd166); font-size: 14px; }
+.cs-mi span, .cs-ans b { font-size: 10.5px; font-weight: 900; padding: 0 5px; border-radius: 4px; background: rgba(255,255,255,.1); }
+.cs-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .cs-tools .cs-link { margin-left: auto; }
+.cs-tw { overflow-x: auto; } .cs-tab { width: 100%; border-collapse: collapse; font-size: 13px; }
+.cs-tab th { text-align: left; font-size: 11px; color: var(--faint, #8193aa); font-weight: 800; padding: 4px 6px; border-bottom: 1px solid var(--edge, rgba(255,255,255,.12)); }
+.cs-tab td { padding: 7px 6px; border-bottom: 1px solid rgba(255,255,255,.05); }
+.cs-r { cursor: pointer; } .cs-r:hover, .cs-r.open { background: rgba(255,255,255,.05); }
+.cs-t { color: var(--faint, #8193aa); font-size: 11.5px; white-space: nowrap; }
+.cs-chips { white-space: nowrap; } .cs-c { display: inline-block; font-size: 11px; font-weight: 900; padding: 1px 5px; margin-right: 3px; border-radius: 6px; background: rgba(255,255,255,.06); }
+.cs-c.ok { background: rgba(110,231,168,.14); } .cs-c.warn { background: rgba(255,209,102,.14); } .cs-c.bad { background: rgba(255,107,107,.16); }
+.cs-ans { display: flex; flex-direction: column; gap: 5px; font-size: 13px; line-height: 1.4; padding: 4px 0 6px; } .cs-ans i { color: var(--faint, #8193aa); }
+.cs-hints { font-size: 11.5px; color: var(--dim, #a9b8cc); } .cs-hints span { display: inline-block; margin: 2px 4px 0 0; padding: 1px 6px; border-radius: 6px; background: rgba(255,209,102,.1); }
+.cs-hist { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; color: var(--faint, #8193aa); } .cs-hist span { padding: 2px 4px; border-radius: 6px; background: rgba(255,255,255,.04); }
+.cs-empty { padding: 18px; text-align: center; font-size: 13.5px; color: var(--dim, #a9b8cc); border: 1px dashed var(--edge, rgba(255,255,255,.18)); border-radius: 12px; }
+@media (max-width: 520px) { .cs-sum { grid-template-columns: repeat(3, 1fr); } .cs-code b { font-size: 32px; } .cs-tab th:nth-child(5), .cs-tab td:nth-child(5) { display: none; } }`;
+  const st = document.createElement('style'); st.textContent = css; (document.head || document.documentElement).appendChild(st);
+
+  window.CERSession = {
+    init(o) { S.sim = o.sim; S.name = o.name || o.sim; S.w = Object.assign({}, W0, o.words || {}); },
+    mount(el, ctx, onFinal) { S.el = el; S.ctx = ctx; S.onFinal = onFinal; bar(); },
+    attempt, active: () => !!S.sess, teacher, _S: S,
+  };
+})();
+</script>
+<script>/* ═══ Curio Coach core: shared skills, levels, word patterns + the chapter registry ═══
+
+   ADDING A CHAPTER (one file, then rebuild):
+     1. Copy chapters/photosynthesis.js to chapters/<id>.js and change the fields:
+          id, subject (Biology / Chemistry / Physics …), title, icon, order (sort within subject), levels,
+          blurb, sim { href, name, params } (params: true if the sim reads ?mode=&lvl=), concepts, scenarios.
+     2. Each scenario: id, tier 1–3 (★ story+picture · ★★ O-level graph/table · ★★★ new context/evaluate),
+        icon, title, concepts, ctx (plain text, sent to the AI), story (html), fig, sim { mode, lvl, label }, parts.
+     3. Each part: id, skill (see SKILLS), marks, type 'text' | 'cer' | 'choice', q, points/boxes, miscon.
+        A point: id, desc (teacher wording; never shown before it is earned), m (regex groups: any group where
+        every regex matches), optional num/numNeed (numbers that must appear), hints [think, look here, frame].
+        HINT RULE: hints never give the answer. ai: 'add' lets the AI award points (open Suggest/evaluate).
+     4. node build.cjs, add sample answers to engine-test.cjs, node engine-test.cjs, then the browser test.
+   Chapters appear on the picker automatically, grouped by subject. */
+var COACH = (function () {
+  const C = {
+    CHAPTERS: [],
+    add(ch) { if (C.CHAPTERS.some(c => c.id === ch.id)) throw new Error('duplicate chapter ' + ch.id); C.CHAPTERS.push(ch); C.CHAPTERS.sort((a, b) => a.subject.localeCompare(b.subject) || (a.order || 0) - (b.order || 0)); },
+    chapter(id) { return C.CHAPTERS.find(c => c.id === id); },
+    // shared word patterns (answers are normalised first: lower case, CO₂ → co2, ° removed)
+    W: {
+      ps: /photosynth/,
+      resp: /respir/,
+      food: /glucose|sugar|starch|food|carbohydrate|organic/,
+      light: /light|sun/,
+      dark: /dark|no (?:sun)?light|without (?:sun)?light|absence of light|lack of light|no sun|not .{0,12}light/,
+      co2: /co2|carbon dioxide/,
+      limit: /limit/,
+      enz: /enzyme/,
+      den: /denatur/,
+      chl: /chlorophyll/,
+      up: /increas|rise|rises|rising|rose|higher|more|greater|faster|go(?:es)? up|went up/,
+      down: /decreas|fall|falls|fell|drop|lower|less|fewer|slower|reduc|declin|go(?:es)? down|went down/,
+      flat: /constant|plateau|level(?:s|led|ling)? off|no (?:further |more )?(?:change|increase)|unchanged|stays? the same|remains? (?:the same|constant)|flat|stops? increasing/,
+      link: /because|so |therefore|thus|hence|as a result|which means|this means|leads? to|results? in|causing|since/,
+    },
+    SKILLS: {
+      describe: { icon: '👀', name: 'Describe', tip: 'Say what the data show: the trend, where it changes, and numbers with units. No reasons.' },
+      explain: { icon: '🧠', name: 'Explain', tip: 'Give the science reason. Use key words (enzyme, limiting factor, respiration…) and link words (because, so).' },
+      suggest: { icon: '💭', name: 'Suggest', tip: 'Apply what you know to a new situation. More than one answer can be right, so be specific.' },
+      predict: { icon: '🔮', name: 'Predict', tip: 'Say what will happen, then why. A prediction without a reason scores low.' },
+      calculate: { icon: '🧮', name: 'Calculate', tip: 'Show your working and give the unit.' },
+      evaluate: { icon: '⚖️', name: 'Evaluate', tip: 'Make a judgement (agree/disagree), back it with data, and give a reason.' },
+    },
+    TIERS: { 1: { stars: '★', name: 'Foundation', note: 'A story and a picture' }, 2: { stars: '★★', name: 'O level', note: 'Graphs and tables' }, 3: { stars: '★★★', name: 'O stretch', note: 'New contexts, evaluate' } },
+    SUBJECTS: { Biology: '🧬', Chemistry: '⚗️', Physics: '⚡', 'Earth Science': '🌋', Astronomy: '🔭' },
+  };
+  return C;
+})();
+if (typeof module !== 'undefined') module.exports = COACH;
+
+;
+/* ═══ Chapter: Photosynthesis (pilot, 2026-12-13) ═══
+   See core.js for how chapters work and how marking points / hints are written. */
+(function (C) {
+  const W = C.W;
+  C.add({
+    id: 'photosynthesis', subject: 'Biology', title: 'Photosynthesis', icon: '🌿', order: 10,
+    levels: 'Sec · O level',
+    blurb: 'Limiting factors, chlorophyll, respiration vs photosynthesis, and planning a fair experiment.',
+    sim: { href: 'Biology/photosynthesis.html', name: 'Photosynthesis Lab', params: true },
+    concepts: { light: 'Light', co2: 'Carbon dioxide', temp: 'Temperature & enzymes', chl: 'Chlorophyll', resp: 'Respiration vs photosynthesis', fair: 'Fair testing' },
+    scenarios: [
+    /* ───────────────────────── ★ Foundation ───────────────────────── */
+    {
+      id: 'kangkong', tier: 1, icon: '🥬', title: 'Kangkong in the storeroom', concepts: ['resp', 'light'],
+      ctx: 'A hawker kept fresh kangkong (water spinach) in a dark storeroom for 3 days. The stems stood in water so the leaves did not dry out and stayed alive. The kangkong still lost mass.',
+      story: `<p>Auntie Mei runs a vegetable stall. She buys a big bundle of <b>kangkong</b> and keeps it in a <b>dark storeroom</b> for 3 days, with the stems standing in a pail of water so the leaves do not dry out.</p>
+        <p>The leaves are still alive and green, but when she weighs the bundle again, it has <b>lost mass</b>.</p>`,
+      fig: { type: 'table', cap: 'Mass of the kangkong bundle', head: ['Day', 'Mass / g'], rows: [['0', '1250'], ['1', '1236'], ['2', '1223'], ['3', '1209']] },
+      sim: { mode: 'lf', lvl: 'sec', label: 'Inside the leaf: what does a leaf need to make food?' },
+      parts: [
+        {
+          id: 'a', skill: 'explain', marks: 3, type: 'cer',
+          q: 'Explain why the kangkong lost mass in the dark storeroom. Write it as a claim, evidence and reasoning.',
+          boxes: {
+            C: { label: 'Claim', ph: 'What is happening to the food stored in the leaves?', points: [
+              { id: 'ps0', desc: 'No photosynthesis can take place in the dark (no light).', m: [[W.dark, W.ps], [/(?:no|not|cannot|can't|unable|stops?)\b.{0,30}photosynth/]],
+                hints: ['What does a plant need to make its own food? Is that thing in the storeroom?', 'Look at the word "dark" in the story. Which process needs light?', 'In the dark, the kangkong cannot carry out ___ because there is no ___.'] },
+            ] },
+            E: { label: 'Evidence', ph: 'What did Auntie Mei observe? Use the numbers.', points: [
+              { id: 'ev', desc: 'Quotes the data: mass fell from 1250 g to 1209 g (about 41 g) over 3 days.', num: [1250, 1209, 41, 40, 14, 13], m: [[W.down]], numNeed: 1,
+                hints: ['Which numbers in the table show what happened to the mass?', 'Look at day 0 and day 3 in the table. Quote both, with units.', 'The mass ___ from ___ g on day 0 to ___ g on day 3.'] },
+            ] },
+            R: { label: 'Reasoning', ph: 'Which process keeps using up food, even in the dark?', points: [
+              { id: 'resp', desc: 'Respiration continues (day and night) and breaks down stored glucose/starch, so the food is used up and not replaced, so mass falls.', m: [[W.resp, W.food], [W.resp, /use|break|broke|lost|consum/]],
+                hints: ['Living cells need energy all the time. Which process releases that energy?', 'That process uses something up. What does it use, and where did that come from?', 'The cells still carry out ___ , which uses up ___ . No new ___ is made, so the mass decreases.'] },
+            ] },
+          },
+          miscon: [
+            { id: 'water', desc: 'Thinks the mass loss is only water loss / drying out.', re: /(?:lost|lose|loses|losing|loss of) water|dried|dry out|dries|evaporat|wilt/,
+              q: 'The stems stood in water and the leaves stayed fresh. Could drying out explain all of the loss? Which process uses up <i>food</i>, not water?' },
+            { id: 'norespdark', desc: 'Thinks plants do not respire / only animals respire.', re: /(?:plants?|kangkong|it|they) (?:do not|don't|does not|doesn't|cannot|can't) respir|only animals respir/,
+              q: 'Do plant cells need energy to stay alive? How do any living cells release energy?' },
+            { id: 'soil', desc: 'Thinks plants get their food from soil/water.', re: /(?:food|nutrients?) from (?:the )?(?:soil|water)|absorb food/,
+              q: 'Where does a plant’s glucose come from: the soil, or something the leaf makes?' },
+          ],
+        },
+        {
+          id: 'b', skill: 'predict', marks: 2, type: 'choice',
+          q: 'Auntie Mei moves a second bundle next to a <b>bright window</b> for 3 days, stems in water. Predict what happens to its mass, and give a reason.',
+          choices: ['It increases', 'It stays the same', 'It decreases faster than in the dark'], correct: 0,
+          choiceHints: ['Is the plant now able to do something it could not do in the dark?', 'In bright light, compare how fast food is made with how fast it is used up.', 'In bright light, ___ is faster than ___ , so the plant gains / loses mass.'],
+          boxes: { R: { label: 'Reason', ph: 'Why?', max: 1, points: [
+            { id: 'psfaster', desc: 'Photosynthesis takes place / is faster than respiration, so more glucose is made than used up.', m: [[W.ps, /fast|more than|greater than|exceed|than respir/], [W.ps, W.food, /more|make|made|produc/], [W.ps, /make|made|produc|gain/]],
+              hints: ['Now there is light. What new process can happen?', 'Compare two processes: one makes glucose, one uses it. Which is faster in bright light?', 'In bright light the rate of ___ is higher than the rate of ___ , so more glucose is ___ than used.'] },
+          ] } },
+          miscon: [
+            { id: 'stopresp', desc: 'Thinks respiration stops in the light.', re: /respiration (?:stops|does not|doesn't|will not|won't)|no respiration/,
+              q: 'Does a plant stop needing energy when the light comes on? Which processes happen in the light?' },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'leaf', tier: 1, icon: '🍃', title: 'The two-colour leaf', concepts: ['chl'],
+      ctx: 'A potted plant with variegated leaves (green parts and white parts) was kept in the dark for 48 hours, then in bright sunlight for 6 hours. A leaf was boiled, decolourised in hot ethanol and tested with iodine solution. The green parts turned blue-black. The white parts stayed yellow-brown.',
+      story: `<p>Jun Hao’s grandmother has a pot of <b>variegated</b> plants: each leaf has <b>green</b> parts and <b>white</b> parts.</p>
+        <p>His class keeps the plant in the <b>dark for 48 hours</b>, then in <b>bright sunlight for 6 hours</b>. They pick one leaf, boil it, remove the colour in hot ethanol, and add <b>iodine solution</b>.</p>`,
+      fig: { type: 'svg', cap: 'The leaf before and after the iodine test', svg: 'leaf' },
+      sim: { mode: 'lf', lvl: 'sec', label: 'Inside the leaf: watch what happens when chlorophyll is missing' },
+      parts: [
+        {
+          id: 'a', skill: 'describe', marks: 2, type: 'text',
+          q: 'Describe the results of the iodine test.',
+          ph: 'Say what colour each part turned, and what that colour means.',
+          points: [
+            { id: 'green', desc: 'Green parts turned blue-black (starch present).', m: [[/green/, /blue|black/]],
+              hints: ['Look at the parts that were green before the test. What colour are they now?', 'Look at the right-hand leaf in the figure: the parts that match the green areas on the left.', 'The parts that were green turned ___ .'] },
+            { id: 'white', desc: 'White parts stayed yellow-brown / orange-brown (no starch).', m: [[/white/, /brown|orange|yellow|no (?:change|starch)|did not change|didn't change|stayed|remain/]],
+              hints: ['You have described one colour of the leaf. What about the other parts?', 'Look at the parts that were white before the test. Did they change colour?', 'The parts that were white stayed ___ , so they had no ___ .'] },
+          ],
+          miscon: [
+            { id: 'glucose', desc: 'Thinks iodine tests for glucose.', re: /iodine.{0,40}glucose|glucose.{0,30}(?:present|test)/, q: 'Which food does iodine solution test for: glucose, or starch?' },
+          ],
+        },
+        {
+          id: 'b', skill: 'explain', marks: 3, type: 'cer',
+          q: 'Explain why only the green parts of the leaf contained starch.',
+          boxes: {
+            C: { label: 'Claim', ph: 'What does a leaf need to make starch?', points: [
+              { id: 'need', desc: 'Chlorophyll is needed for photosynthesis.', m: [[W.chl, /need|require|essential|must|necessary|only|without/], [W.chl, W.ps]],
+                hints: ['What do the green parts have that the white parts do not?', 'The green colour comes from a pigment. Name it, and say what it is needed for.', '___ is needed for photosynthesis.'] },
+            ] },
+            E: { label: 'Evidence', ph: 'Which results support your claim?', points: [
+              { id: 'ev', desc: 'Green parts (with chlorophyll) turned blue-black; white parts (no chlorophyll) stayed brown.', m: [[/green|chlorophyll/, /blue|black/], [/white/, /brown|orange|yellow|no starch/]],
+                hints: ['Which observation shows starch was made in one part but not the other?', 'Use both parts of the leaf in your evidence: green and white.', 'The green parts turned ___ but the white parts stayed ___ .'] },
+            ] },
+            R: { label: 'Reasoning', ph: 'Link chlorophyll → light → glucose → starch.', points: [
+              { id: 'abs', desc: 'Chlorophyll absorbs light energy; glucose is made and stored as starch. White parts have no chlorophyll, so no photosynthesis/no starch.', m: [[W.chl, /absorb|trap|capture/], [/white/, /no chlorophyll|lack chlorophyll|without chlorophyll|cannot|can't|unable/]],
+                hints: ['What job does chlorophyll do in photosynthesis?', 'Think: light energy → ? → glucose → starch. Which step needs chlorophyll?', 'Chlorophyll ___ light energy. The white parts have no ___ , so they cannot ___ .'] },
+            ] },
+          },
+          miscon: [
+            { id: 'nolight', desc: 'Thinks the white parts did not get light.', re: /white.{0,40}(?:no|not|less|didn't|did not) (?:get |receive )?(?:any )?(?:sun)?light/,
+              q: 'The green and white parts are on the same leaf, side by side, in the same sunlight. Did they really get different amounts of light?' },
+            { id: 'glucose', desc: 'Thinks iodine tests for glucose.', re: /iodine.{0,40}glucose/, q: 'Which food does iodine solution test for: glucose, or starch?' },
+          ],
+        },
+        {
+          id: 'c', skill: 'suggest', marks: 1, type: 'text', ai: 'add',
+          q: 'Suggest why the plant was kept in the dark for 48 hours <b>before</b> the experiment.',
+          ph: 'What would the leaf already contain if this step was skipped?',
+          points: [
+            { id: 'destarch', desc: 'To destarch the leaf: use up / remove the starch already there, so any starch found was made during the experiment.', m: [[/destarch/], [W.food, /remove|use(?:d)? up|get rid|no |none|break|existing|already|before|during the experiment/]],
+              hints: ['Before the experiment, could the leaf already have starch in it from earlier days?', 'In the dark, the plant cannot make starch but still uses it up. What happens to the starch already there?', 'This makes sure any ___ found was made during the ___ .'] },
+          ],
+          miscon: [
+            { id: 'rest', desc: 'Thinks the plant needs to rest / sleep.', re: /rest|sleep|tired|recover/, q: 'Plants do not get tired. In the dark, what happens to the starch already inside the leaf?' },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'tower', tier: 1, icon: '🏗️', title: 'The stuck vegetable tower', concepts: ['light'],
+      ctx: 'At a vertical farm in Singapore, vegetables grow in troughs stacked on a tall A-frame tower about 9 m high. Normally the troughs rotate so each one takes turns at the top in full sunlight. One tower stopped rotating for two weeks. Lettuce in the bottom troughs grew much more slowly than lettuce in the top troughs.',
+      story: `<p>Land is scarce in Singapore, so some farms grow vegetables <b>upwards</b>: troughs of lettuce are stacked on A-frame towers about 9 m tall. Normally the troughs <b>turn slowly</b>, so every trough takes a turn at the top.</p>
+        <p>One tower <b>got stuck</b> for two weeks. Lettuce in the <b>bottom</b> troughs grew much more slowly than lettuce at the <b>top</b>. The water, minerals and air were the same everywhere.</p>`,
+      fig: { type: 'svg', cap: 'The stuck tower (not to scale)', svg: 'tower' },
+      sim: { mode: 'sg', lvl: 'sec', label: 'In Singapore: see a rotating tower in action' },
+      parts: [
+        {
+          id: 'a', skill: 'suggest', marks: 2, type: 'text', ai: 'add',
+          q: 'Suggest why the lettuce in the bottom troughs grew more slowly.',
+          ph: 'What is different for the bottom troughs? What does that do to the plant?',
+          points: [
+            { id: 'shade', desc: 'Bottom troughs receive less light (shaded by the troughs/tower above).', m: [[/less|lower|little|not enough|no |shade|block|dim|weak/, W.light], [/shade|shadow/]],
+              hints: ['Water, minerals and air were the same. What else does a plant need that could differ from top to bottom?', 'Look at the figure: what is above the bottom troughs?', 'The bottom troughs are ___ by the troughs above, so they get less ___ .'] },
+            { id: 'lessps', desc: 'So the rate of photosynthesis is lower, less glucose/food is made for growth.', m: [[W.ps, /less|lower|slow|reduc|decreas/], [W.food, /less|not enough|little|reduc/]],
+              hints: ['Less of that resource affects which process?', 'Link it to growth: plants grow using food they make themselves.', 'So the rate of ___ is lower, and less ___ is made for growth.'] },
+          ],
+          miscon: [
+            { id: 'heat', desc: 'Thinks the bottom is "too cold / colder" as the main reason.', re: /cold|cool|temperature/, q: 'Temperature might differ a little, but what is the biggest difference between a trough in full sun and one under other troughs?' },
+          ],
+        },
+        {
+          id: 'b', skill: 'suggest', marks: 1, type: 'text', ai: 'add',
+          q: 'Suggest <b>one</b> thing the farm could do to help the lettuce in the bottom troughs.',
+          ph: 'How could the bottom troughs get more of what they are missing?',
+          points: [
+            { id: 'fix', desc: 'Any valid way to raise light at the bottom: repair/restart the rotation; add lamps/LED grow lights; mirrors/reflective or white surfaces; space towers apart; swap trough positions; remove/thin plants shading them.', m: [[/rotat|turn|repair|fix|restart|move|swap|switch|change position|top/], [/lamp|led|bulb|artificial light|grow light/], [/mirror|reflect|white paint|white surface/], [/space|apart|further|distance between/], [/trim|thin|prune|cut/]],
+              hints: ['What are the bottom troughs short of?', 'Think of ways to bring more of it to the bottom, or bring the bottom troughs to it.', 'The farm could ___ so that the bottom troughs receive more ___ .'] },
+          ],
+          miscon: [
+            { id: 'fert', desc: 'Suggests more fertiliser/water although those were already the same everywhere.', re: /fertili|more water|more nutrient|minerals?/, q: 'The story says water and minerals were the same everywhere. Would adding more of them fix what is different at the bottom?' },
+          ],
+        },
+      ],
+    },
+    
+    /* ───────────────────────── ★★ O level: graph or table given ───────────────────────── */
+    {
+      id: 'greenhouse', tier: 2, icon: '🏡', title: 'Extra CO₂ in the greenhouse', concepts: ['co2', 'light'],
+      ctx: 'A rooftop greenhouse grows tomato plants at 25 °C. The rate of photosynthesis was measured at different light intensities in 0.04% CO2 (normal air) and in 0.10% CO2. At 0.04% CO2 the rate rises with light intensity up to about light intensity 4 and then levels off at about 20 units. At 0.10% CO2 the rate rises with the same slope up to light intensity about 8 and levels off at about 40 units.',
+      story: `<p>A rooftop greenhouse grows tomato plants at <b>25 °C</b>. The grower can pump <b>extra carbon dioxide</b> into the air. She measures the rate of photosynthesis at different light intensities, in normal air (<b>0.04% CO₂</b>) and with extra CO₂ (<b>0.10% CO₂</b>).</p>`,
+      fig: { type: 'line', cap: 'Rate of photosynthesis against light intensity at 25 °C', x: { label: 'light intensity / arbitrary units', min: 0, max: 10, step: 1 }, y: { label: 'rate / cm³ O₂ per hour', min: 0, max: 50, step: 10 },
+        series: [
+          { name: '0.10% CO₂', color: '#1B4F9C', pts: [[0, 0], [1, 5], [2, 10], [3, 15], [4, 20], [5, 25], [6, 30], [7, 35], [8, 39], [9, 40], [10, 40]] },
+          { name: '0.04% CO₂', color: '#C2405C', dash: true, pts: [[0, 0], [1, 5], [2, 10], [3, 15], [4, 19], [5, 20], [6, 20], [7, 20], [8, 20], [9, 20], [10, 20]] },
+        ] },
+      sim: { mode: 'ex', lvl: 'o', label: 'Limiting factors: try it with the CO₂ and light sliders' },
+      parts: [
+        {
+          id: 'a', skill: 'describe', marks: 3, type: 'text',
+          q: 'Describe how the rate of photosynthesis changes with light intensity at <b>0.04% CO₂</b>.',
+          ph: 'Trend first, then where it changes, then quote numbers with units.',
+          points: [
+            { id: 'rise', desc: 'Rate increases as light intensity increases (from 0 up to about 4).', m: [[W.up]],
+              hints: ['Start at light intensity 0. What does the dashed line do first?', 'Look at the dashed line between light intensity 0 and 4.', 'At first, as light intensity increases, the rate ___ .'] },
+            { id: 'flat', desc: 'Then the rate levels off / stays constant (above about 4–5).', m: [[W.flat]],
+              hints: ['Does the dashed line keep going up all the way to the right?', 'Look at the dashed line from light intensity 5 to 10. What shape is it?', 'Above light intensity ___ , the rate ___ .'] },
+            { id: 'num', desc: 'Quotes data: levels off at 20 cm³ per hour, at a light intensity of about 4–5.', num: [20, 4, 5], numNeed: 1, m: [[/\d/]],
+              hints: ['Examiners want numbers from the graph. Which values could you quote?', 'Read off the rate where the dashed line becomes flat, with its unit.', 'The rate levels off at ___ cm³ O₂ per hour, from a light intensity of about ___ .'] },
+          ],
+          miscon: [
+            { id: 'wrongline', desc: 'Describes the 0.10% line (40 units) instead of 0.04%.', re: /\b40\b/, q: 'Check which line you are reading. Is the 0.04% CO₂ line the solid one or the dashed one?' },
+          ],
+        },
+        {
+          id: 'b', skill: 'explain', marks: 2, type: 'text',
+          q: 'Explain why the rate stops increasing above light intensity 5 at 0.04% CO₂. Use the graph in your answer.',
+          ph: 'Which factor is holding the rate back? How does the other line prove it?',
+          points: [
+            { id: 'co2lim', desc: 'Carbon dioxide concentration is the limiting factor (light is no longer limiting).', m: [[W.co2, W.limit], [W.co2, /hold|bottleneck|not enough|short|low|restrict/]],
+              hints: ['If more light does not help, something else must be holding the rate back. What?', 'Compare the two lines. What is the only difference between them?', 'Above light intensity 5, ___ concentration is the ___ factor.'] },
+            { id: 'proof', desc: 'Evidence: at 0.10% CO₂ the rate keeps rising / is higher (40) at the same light intensity.', m: [[/0\.1|0\.10|more co2|higher co2|extra co2|increas.{0,20}co2|solid/, /high|rise|increas|40|keeps|continu|more/]],
+              hints: ['How do you know it is CO₂ and not something else? Use the other line.', 'At light intensity 8, read the rate on both lines.', 'When the CO₂ was raised to ___ %, the rate rose to ___ , so ___ was limiting.'] },
+          ],
+          miscon: [
+            { id: 'toomuch', desc: 'Thinks too much light damages the plant / slows it.', re: /too much light|too bright|damag|burn/, q: 'Does the rate go <i>down</i> at high light, or just stop going up? What does that tell you?' },
+            { id: 'max', desc: 'Says the plant reached its maximum rate / cannot go faster.', re: /maximum|max rate|cannot go (?:any )?faster|full|its limit/, q: 'Is 20 really the fastest this plant can go? Look at the 0.10% line at the same light intensity.' },
+          ],
+        },
+        {
+          id: 'c', skill: 'suggest', marks: 2, type: 'text', ai: 'add',
+          q: 'On cloudy days the grower does <b>not</b> pump in extra CO₂. Suggest why.',
+          ph: 'On a cloudy day, which factor limits the rate? Is extra CO₂ worth it?',
+          points: [
+            { id: 'lightlim', desc: 'On cloudy days light intensity is low, so light is the limiting factor.', m: [[W.light, W.limit], [/low|less|dim|weak|not enough/, W.light]],
+              hints: ['What is low on a cloudy day?', 'Look at the graph at light intensity 2. Are the two lines different there?', 'On cloudy days ___ is the limiting factor.'] },
+            { id: 'waste', desc: 'Adding CO₂ would not increase the rate (lines are the same at low light), so it would waste money/CO₂.', m: [[/waste|cost|money|expens|no (?:point|use|effect|difference|benefit)|not (?:increase|help|make a difference|useful|worth)|same|useless|unnecessary/]],
+              hints: ['Would extra CO₂ speed things up when light is low?', 'At low light intensity, compare the two lines. Then think about the grower’s bill.', 'Extra CO₂ would not ___ the rate, so it would ___ .'] },
+          ],
+          miscon: [],
+        },
+      ],
+    },
+    {
+      id: 'aquarium', tier: 2, icon: '🐠', title: 'The aquarium heater', concepts: ['temp'],
+      ctx: 'A student counted bubbles of gas given off per minute by an aquarium pondweed at different water temperatures, with a bright lamp and plenty of sodium hydrogencarbonate (CO2). Results (temperature °C: bubbles per minute): 10:6, 15:9, 20:13, 25:18, 30:24, 35:28, 40:20, 45:6, 50:0.',
+      story: `<p>Priya keeps pondweed in her aquarium. She wonders if the <b>heater</b> helps the plants. In the school lab she puts the pondweed in water at different temperatures, with a <b>bright lamp</b> and plenty of <b>sodium hydrogencarbonate</b> (to supply CO₂), and counts the bubbles of gas given off per minute.</p>`,
+      fig: { type: 'line', cap: 'Bubbles given off per minute at different temperatures', x: { label: 'temperature / °C', min: 10, max: 50, step: 5 }, y: { label: 'bubbles per minute', min: 0, max: 30, step: 5 },
+        series: [{ name: 'pondweed', color: '#1B4F9C', pts: [[10, 6], [15, 9], [20, 13], [25, 18], [30, 24], [35, 28], [40, 20], [45, 6], [50, 0]] }] },
+      sim: { mode: 'bn', lvl: 'o', label: 'Pondweed bench: change the water bath temperature' },
+      parts: [
+        {
+          id: 'a', skill: 'describe', marks: 3, type: 'text',
+          q: 'Describe the effect of temperature on the number of bubbles per minute.',
+          ph: 'What happens at first? Where is the peak? What happens after it?',
+          points: [
+            { id: 'rise', desc: 'Number of bubbles increases from 10 °C to 35 °C.', m: [[W.up]],
+              hints: ['Start from the left of the graph. What happens to the bubbles as it gets warmer?', 'Look between 10 °C and 35 °C.', 'From 10 °C to ___ °C, the number of bubbles ___ .'] },
+            { id: 'peak', desc: 'Maximum / optimum at 35 °C, 28 bubbles per minute.', num: [35, 28], numNeed: 1, m: [[/\d/]],
+              hints: ['Where is the highest point? Quote it.', 'Read the temperature and the number of bubbles at the top of the curve.', 'The most bubbles were ___ per minute, at ___ °C.'] },
+            { id: 'fall', desc: 'Above 35 °C it decreases sharply, to 0 at 50 °C.', m: [[W.down]],
+              hints: ['What happens after the highest point?', 'Look at the graph from 35 °C to 50 °C.', 'Above ___ °C, the number of bubbles ___ quickly, reaching ___ at 50 °C.'] },
+          ],
+          miscon: [],
+        },
+        {
+          id: 'b', skill: 'explain', marks: 2, type: 'text',
+          q: 'Explain why the number of bubbles falls above 35 °C.',
+          ph: 'Photosynthesis is controlled by molecules that are sensitive to heat…',
+          points: [
+            { id: 'den', desc: 'Enzymes (that control photosynthesis) are denatured at high temperature.', m: [[W.enz, W.den]],
+              hints: ['Photosynthesis is a series of chemical reactions. What molecules speed them up?', 'What happens to those molecules when they get too hot? There is a special word.', 'At high temperatures, the ___ that control photosynthesis are ___ .'] },
+            { id: 'site', desc: 'Active site changes shape, so substrate no longer fits / fewer enzyme–substrate complexes, so rate falls.', m: [[/active site|shape/, /chang|lost|lose|fit|bind|denatur|distort/], [/substrate/, /fit|bind|complex/]],
+              hints: ['Why does that make the enzyme stop working? Think lock and key.', 'Describe what happens to the active site.', 'The ___ changes shape, so the substrate can no longer ___ .'] },
+          ],
+          miscon: [
+            { id: 'killed', desc: 'Says enzymes are "killed" / "die".', re: /enzymes? (?:are |is |get |gets )?(?:killed|die|dies|dead)|kill(?:s|ed)? the enzyme/, q: 'Enzymes are proteins, not living things, so they cannot die. What is the correct word for what heat does to them?' },
+            { id: 'light', desc: 'Blames light / CO₂ for the fall.', re: /too much light|run(?:s)? out of co2|not enough co2|less light/, q: 'The lamp and the CO₂ supply were the same at every temperature. So what changed above 35 °C?' },
+          ],
+        },
+        {
+          id: 'c', skill: 'predict', marks: 2, type: 'choice',
+          q: 'Priya cools the pondweed from 50 °C back down to 30 °C. Predict the number of bubbles per minute, and give a reason.',
+          choices: ['About 24, the same as before at 30 °C', 'Stays very low, close to 0', 'Higher than 28'], correct: 1,
+          choiceHints: ['At 50 °C something happened to the enzymes. Does cooling undo it?', 'Is denaturing reversible or permanent?', 'Because denaturation is ___ , the rate will ___ when cooled.'],
+          boxes: { R: { label: 'Reason', ph: 'Why?', max: 1, points: [
+            { id: 'perm', desc: 'Denaturation is permanent/irreversible: the enzymes’ active sites do not return to their shape.', m: [[/permanent|irreversib|cannot (?:be )?(?:undo|revers|return|change back)|can't (?:be )?(?:undo|revers|return|change back)|not revers|does not return|won't return|stay(?:s)? denatur|remain(?:s)? denatur|not (?:go|change) back/]],
+              hints: ['Once the enzyme’s shape changed at 50 °C, can it fix itself?', 'Compare: cooking an egg, then cooling it. Does it become raw again?', 'Denaturation is ___ , so the active site does not return to its ___ .'] },
+          ] } },
+          miscon: [],
+        },
+      ],
+    },
+    {
+      id: 'anomaly', tier: 2, icon: '🧪', title: 'The odd bubble count', concepts: ['fair', 'light'],
+      ctx: 'A student counted bubbles per minute from pondweed with a lamp at different distances, three trials each. 10 cm: 52, 50, 51. 20 cm: 30, 12, 31. 30 cm: 18, 17, 19. 40 cm: 11, 12, 10. 50 cm: 8, 7, 8. The 12 at 20 cm (trial 2) is anomalous. Mean at 20 cm without it = 30.5.',
+      story: `<p>Ahmad investigates how the <b>distance of a lamp</b> affects photosynthesis in pondweed. He counts bubbles for one minute at each distance, three times.</p>`,
+      fig: { type: 'table', cap: 'Ahmad’s results: bubbles per minute', head: ['Distance / cm', 'Trial 1', 'Trial 2', 'Trial 3', 'Mean'], rows: [['10', '52', '50', '51', '51'], ['20', '30', '12', '31', '?'], ['30', '18', '17', '19', '18'], ['40', '11', '12', '10', '11'], ['50', '8', '7', '8', '8']] },
+      sim: { mode: 'bn', lvl: 'o', label: 'Pondweed bench: switch on "real-life errors" and count for yourself' },
+      parts: [
+        {
+          id: 'a', skill: 'calculate', marks: 2, type: 'text',
+          q: 'Identify the anomalous result. Then calculate the mean for 20 cm.',
+          ph: 'Which number does not fit? Then show your working for the mean.',
+          points: [
+            { id: 'odd', desc: 'Identifies 12 (20 cm, trial 2) as anomalous.', num: [12], numNeed: 1, m: [[/\d/]],
+              hints: ['Look along each row. Which number is far from the other two in its row?', 'Look closely at the 20 cm row.', 'The anomalous result is ___ bubbles per minute at ___ cm.'] },
+            { id: 'mean', desc: 'Mean = (30 + 31) ÷ 2 = 30.5 (or 31), leaving out the anomaly.', num: [30.5, 31], numNeed: 1, m: [[/\d/]], wrongNum: [24.3, 24.33, 24],
+              hints: ['Should an anomalous result go into a mean?', 'Use only the trials that agree with each other.', 'Mean = (___ + ___) ÷ 2 = ___ bubbles per minute.'] },
+          ],
+          miscon: [
+            { id: 'inclodd', desc: 'Includes the anomaly in the mean (24.3).', re: /24\.3|\b24\b|73/, q: 'Did you include the odd result in your mean? What does an anomaly do to a mean?' },
+          ],
+        },
+        {
+          id: 'b', skill: 'suggest', marks: 1, type: 'text', ai: 'add',
+          q: 'Suggest <b>one</b> reason why Ahmad got this anomalous result.',
+          ph: 'What could go wrong when counting bubbles for one minute?',
+          points: [
+            { id: 'why', desc: 'Any valid cause: miscounted/lost count/missed bubbles; did not wait for the plant to adjust after moving the lamp; timing error; bubbles of different sizes or stuck; lamp position misread; temperature or light changed.', m: [[/count|miss|lost|forgot/], [/wait|adjust|acclimat|settle|time to/], [/timing|stopwatch|timer|time(?:d)? wrong|started late|stopped early/], [/size|stuck|bigger bubble|large bubble|merge/], [/distance|ruler|moved|position/], [/temperature|heat|warm|cool|shadow|cloud|room light/]],
+              hints: ['Imagine counting bubbles for a whole minute. What mistakes could you make?', 'Think about the counting, the timing, or the moment just after the lamp was moved.', 'The anomaly may be because Ahmad ___ .'] },
+          ],
+          miscon: [],
+        },
+        {
+          id: 'c', skill: 'suggest', marks: 2, type: 'text', ai: 'add',
+          q: 'Suggest <b>two</b> improvements to make Ahmad’s results more reliable or accurate.',
+          ph: 'Think about how he measures, and what else might change during the experiment.',
+          points: [
+            { id: 'syringe', desc: 'Measure the volume of gas (gas syringe / capillary tube / measuring cylinder) instead of counting bubbles.', m: [[/syringe|capillary|measuring cylinder|volume|collect the gas|upturned/]], hints: ['Are all bubbles the same size? Is there a better thing to measure than the number of bubbles?', 'Think of lab apparatus that measures a volume of gas.', 'Collect the gas in a ___ and measure its ___ .'] },
+            { id: 'wait', desc: 'Leave the plant a few minutes to adjust at each new distance before counting.', m: [[/wait|adjust|acclimat|settle|leave .{0,20}minutes/]], hints: ['Does the plant respond instantly when the lamp moves?', 'What should happen between moving the lamp and starting the count?', 'After moving the lamp, wait ___ before counting.'] },
+            { id: 'temp', desc: 'Keep temperature constant: heat shield / water bath / LED lamp, check with thermometer.', m: [[/heat (?:shield|filter)|water bath|thermometer|led|cold lamp|beaker of water|temperature (?:constant|the same|controlled)|same temperature|keep .{0,20}temperature/]], hints: ['What else does a lamp give off besides light?', 'At 10 cm, could the water get warmer than at 50 cm?', 'Keep the ___ constant by using a ___ .'] },
+            { id: 'repeat', desc: 'More repeats / count for longer and calculate a mean.', m: [[/more (?:trials|repeats|times|readings)|repeat|longer|5 minutes|several minutes/]], hints: ['How can more data reduce the effect of one bad count?', 'Think about the number of trials, or the length of each count.', 'Do ___ trials and calculate a ___ .'] },
+            { id: 'dark', desc: 'Darken the room / remove other light sources; keep CO₂ (hydrogencarbonate) constant.', m: [[/dark(?:en)? room|other light|switch off|curtain|blinds/], [/hydrogencarbonate|bicarbonate|co2 (?:constant|the same)|same .{0,15}co2/]], hints: ['Is the lamp the only light reaching the plant?', 'List every factor that affects photosynthesis. Which ones are not controlled?', 'Keep ___ the same by ___ .'] },
+          ],
+          miscon: [
+            { id: 'accurate', desc: 'Vague: "be more careful / accurate".', re: /more careful|be careful|more accurate|accurately|properly/, q: '“Be more careful” is not enough for the mark. <i>What exactly</i> would he do differently, and with what equipment?' },
+          ],
+        },
+      ],
+    },
+    
+    /* ───────────────────────── ★★★ O stretch: unfamiliar context, evaluate ───────────────────────── */
+    {
+      id: 'haze', tier: 3, icon: '☁️', title: 'Haze day', concepts: ['light', 'co2'],
+      ctx: 'A class measured light intensity, carbon dioxide concentration and the rate of photosynthesis of a tree leaf at noon in a park, on a clear day and on a haze day. Clear: light 100 (arbitrary units), CO2 0.042%, rate 18 units. Haze: light 35, CO2 0.044%, rate 9 units. A classmate claims: "Haze adds CO2 to the air, so plants photosynthesise faster during haze."',
+      story: `<p>During a haze season, a class measures the air and a tree leaf at <b>noon</b> in a park, on a <b>clear day</b> and on a <b>haze day</b>.</p>
+        <p>Wei Ling says: <i>“Haze is smoke from fires, and smoke contains CO₂. So plants photosynthesise <b>faster</b> during haze!”</i></p>`,
+      fig: { type: 'table', cap: 'Noon readings in the park', head: ['', 'Light intensity / arbitrary units', 'CO₂ concentration / %', 'Rate of photosynthesis / units'], rows: [['Clear day', '100', '0.042', '18'], ['Haze day', '35', '0.044', '9']] },
+      sim: { mode: 'ex', lvl: 'o', label: 'Limiting factors: set low light, then add CO₂. Does it help?' },
+      parts: [
+        {
+          id: 'a', skill: 'explain', marks: 3, type: 'cer',
+          q: 'Which factor limits the rate of photosynthesis on the haze day? Answer as a claim, evidence and reasoning.',
+          boxes: {
+            C: { label: 'Claim', ph: 'Name the limiting factor.', points: [
+              { id: 'light', desc: 'Light intensity is the limiting factor.', m: [[W.light, /limit|factor/], [W.light]], notIf: /co2 (?:is )?(?:the )?limit/,
+                hints: ['Look at the table. Which factor changed a lot between the two days?', 'Compare the light column with the CO₂ column.', '___ is the limiting factor on the haze day.'] },
+            ] },
+            E: { label: 'Evidence', ph: 'Quote numbers from both days.', points: [
+              { id: 'nums', desc: 'Light fell from 100 to 35 while CO₂ barely changed (0.042 → 0.044) and the rate halved (18 → 9).', num: [100, 35, 18, 9], numNeed: 2, m: [[/\d/]],
+                hints: ['Which numbers in the table support your claim?', 'Quote the light readings and the rate readings for both days.', 'Light fell from ___ to ___ , and the rate fell from ___ to ___ .'] },
+            ] },
+            R: { label: 'Reasoning', ph: 'Why does the rate follow light, not CO₂?', points: [
+              { id: 'why', desc: 'CO₂ rose slightly yet the rate fell, so CO₂ is not limiting; less light energy is absorbed by chlorophyll, so less glucose is made.', m: [[W.co2, /not (?:the )?limit|not limiting|rose|increas|higher|slightly|still fell|did not help|didn't help/], [/less light energy|absorb|chlorophyll/]],
+                hints: ['CO₂ went up a little. If CO₂ were limiting, what should the rate have done?', 'Explain the link between light and photosynthesis: what does chlorophyll do?', 'Although CO₂ ___ , the rate ___ , so CO₂ is not limiting. Less light energy is ___ .'] },
+            ] },
+          },
+          miscon: [
+            { id: 'co2lim', desc: 'Claims CO₂ is limiting.', re: /co2 (?:is )?(?:the )?limit/, q: 'CO₂ was slightly <i>higher</i> on the haze day. If CO₂ were the limiting factor, would the rate have fallen?' },
+          ],
+        },
+        {
+          id: 'b', skill: 'evaluate', marks: 3, type: 'text', ai: 'add',
+          q: 'Evaluate Wei Ling’s claim. Use the data in your answer.',
+          ph: 'Agree or disagree? Evidence for and against? A conclusion?',
+          points: [
+            { id: 'verdict', desc: 'Disagrees / claim is wrong (or only partly right: CO₂ is slightly higher).', m: [[/disagree|wrong|incorrect|not correct|not true|false|untrue|partly|partially|not right/]],
+              hints: ['An evaluation needs a judgement. Do you agree with her?', 'Decide: is the claim supported by the data, or not?', 'I ___ with Wei Ling’s claim because…'] },
+            { id: 'data', desc: 'Uses data: rate fell from 18 to 9 even though CO₂ rose (0.042 → 0.044).', num: [18, 9, 0.042, 0.044], numNeed: 2, m: [[/\d/]],
+              hints: ['Use the table. What actually happened to the rate?', 'Quote the rate on both days, and the CO₂ on both days.', 'The rate fell from ___ to ___ even though CO₂ rose from ___ to ___ .'] },
+            { id: 'reason', desc: 'Haze particles block/reduce light; light becomes the limiting factor, so the small extra CO₂ makes no difference.', m: [[/block|reduc|less|scatter|absorb|cut|dim/, W.light], [W.light, W.limit]],
+              hints: ['Why does haze matter for the plant, apart from CO₂?', 'Haze is made of tiny particles in the air. What do they do to sunlight?', 'Haze ___ sunlight, so ___ becomes the limiting factor.'] },
+            { id: 'extra', bonus: true, desc: 'Extra idea: particles settle on leaves / block stomata, reducing light or gas exchange.', m: [[/stomata|coat|cover|settle|dust/]] },
+          ],
+          miscon: [
+            { id: 'agree', desc: 'Agrees with the claim.', re: /^(?:i )?agree|she is (?:right|correct)|claim is (?:right|correct|true)/, q: 'Check the last column of the table. Did the plants actually photosynthesise faster during haze?' },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'discs', tier: 3, icon: '🟢', title: 'Floating leaf discs', concepts: ['light', 'fair'],
+      ctx: 'Small discs were cut from a spinach leaf. Air was sucked out of them with a syringe so they sank in sodium hydrogencarbonate solution. Under a lamp, the discs slowly floated up. Time for 5 of 10 discs to float: lamp at 10 cm: 6 min; 20 cm: 11 min; 30 cm: 19 min.',
+      story: `<p>Sarah tries a method she found online. She punches <b>small discs</b> out of a spinach leaf and uses a syringe to <b>suck the air out</b> of them, so they sink in <b>sodium hydrogencarbonate solution</b>.</p>
+        <p>Under a lamp, the discs slowly <b>float up</b> one by one. She times how long it takes for 5 of the 10 discs to float.</p>`,
+      fig: { type: 'table', cap: 'Time for 5 of 10 discs to float', head: ['Lamp distance / cm', '10', '20', '30', '40'], rows: [['Time / min', '6', '11', '19', '?']] },
+      sim: { mode: 'lf', lvl: 'o', label: 'Inside the leaf: follow where the oxygen goes' },
+      parts: [
+        {
+          id: 'a', skill: 'suggest', marks: 2, type: 'text', ai: 'add',
+          q: 'Suggest why the leaf discs float up.',
+          ph: 'What gas is made, and where does it collect?',
+          points: [
+            { id: 'o2', desc: 'Oxygen is produced by photosynthesis.', m: [[/oxygen|\bo2\b/, /photosynth|produc|made|release|given off/], [/oxygen|\bo2\b/]],
+              hints: ['Which gas does photosynthesis give off?', 'Name the gas and the process that makes it.', '___ is produced by ___ .'] },
+            { id: 'float', desc: 'The gas collects in the air spaces of the leaf, making the disc less dense (more buoyant), so it floats.', m: [[/air space|spongy/], [/oxygen|\bo2\b|gas/, /fill|trap|build up|collect|accumulat|inside/], [/dense|density|buoyan|lighter/]],
+              hints: ['The air was sucked out of the discs at the start. What fills the empty spaces now?', 'Think about density: why does anything float?', 'The gas collects in the ___ , so the disc becomes less ___ and floats.'] },
+          ],
+          miscon: [
+            { id: 'co2', desc: 'Thinks the CO₂ from the solution makes it float.', re: /co2 (?:makes|bubbles|fills)|carbon dioxide (?:makes|bubbles|fills)/, q: 'CO₂ is <i>used up</i> in photosynthesis. Which gas is <i>made</i>, and would collect inside the disc?' },
+          ],
+        },
+        {
+          id: 'b', skill: 'predict', marks: 2, type: 'choice',
+          q: 'Predict the time for 5 discs to float with the lamp at <b>40 cm</b>, and give a reason.',
+          choices: ['Less than 19 min', 'About 19 min', 'More than 19 min'], correct: 2,
+          choiceHints: ['Look at the pattern in the table as the lamp moves further away.', 'As distance increases, light intensity falls. What happens to the rate?', 'A further lamp means ___ light, so the time will be ___ .'],
+          boxes: { R: { label: 'Reason', ph: 'Why?', max: 1, points: [
+            { id: 'slow', desc: 'Lower light intensity, so slower photosynthesis, so oxygen collects more slowly.', m: [[/less|lower|weak|dim|decreas/, W.light], [W.ps, /slow|less|lower|decreas/], [/oxygen|\bo2\b|gas/, /slow|less|longer/]],
+              hints: ['What changes when the lamp is further away?', 'Link light intensity to the rate of photosynthesis, then to oxygen.', 'Light intensity is ___ , so the rate of ___ is lower and oxygen collects ___ .'] },
+          ] } },
+          miscon: [],
+        },
+        {
+          id: 'c', skill: 'suggest', marks: 1, type: 'text', ai: 'add',
+          q: 'Suggest a <b>control</b> that would show the discs float because of photosynthesis.',
+          ph: 'Set up a dish where photosynthesis cannot happen. What would you expect?',
+          points: [
+            { id: 'ctrl', desc: 'Discs in the dark (foil-covered), or in water with no hydrogencarbonate (no CO₂), or boiled discs: they should stay sunk.', m: [[/dark|foil|cover|no light|black/], [/no (?:sodium )?(?:hydrogen|bi)carbonate|without (?:sodium )?(?:hydrogen|bi)carbonate|plain water|distilled water|no co2|without co2/], [/boil/]],
+              hints: ['A control removes one thing photosynthesis needs. What could you take away?', 'Photosynthesis needs light and CO₂. Remove one of them.', 'Put discs in ___ ; they should ___ .'] },
+          ],
+          miscon: [],
+        },
+      ],
+    },
+    {
+      id: 'led', tier: 3, icon: '💡', title: 'Lights on all day?', concepts: ['light', 'resp', 'temp'],
+      ctx: 'An indoor vertical farm in Singapore grows lettuce under LED lights. Mean daily growth: 12 h light per day: 10 g; 18 h: 14 g; 24 h: 15 g. The manager thought 24 h of light would double the yield of 12 h. The LEDs give off some heat.',
+      story: `<p>An <b>indoor farm</b> grows lettuce under LED lights, with no sunlight at all. The manager thinks: <i>“If I leave the lights on for 24 hours instead of 12, I’ll <b>double</b> my lettuce!”</i></p>
+        <p>She tests it. The LEDs also give off a little heat.</p>`,
+      fig: { type: 'line', cap: 'Mean daily growth of lettuce', x: { label: 'hours of light per day', min: 0, max: 24, step: 6 }, y: { label: 'growth / g per day', min: 0, max: 20, step: 5 },
+        series: [{ name: 'lettuce', color: '#1B4F9C', pts: [[0, 0], [6, 5], [12, 10], [18, 14], [24, 15]] }] },
+      sim: { mode: 'ex', lvl: 'o', label: 'Limiting factors: when light is high, what limits next?' },
+      parts: [
+        {
+          id: 'a', skill: 'suggest', marks: 1, type: 'text', ai: 'add',
+          q: 'Suggest why growth increases from 12 hours to 18 hours of light.',
+          ph: 'What can the lettuce do for longer?',
+          points: [
+            { id: 'longer', desc: 'More hours of photosynthesis, so more glucose made for growth.', m: [[W.ps, /longer|more (?:time|hours)|extra|more/], [W.food, /more/]],
+              hints: ['What do the lettuce plants do while the lights are on?', 'Longer light time → longer time for which process?', 'The plants can carry out ___ for longer, so more ___ is made.'] },
+          ],
+          miscon: [],
+        },
+        {
+          id: 'b', skill: 'explain', marks: 3, type: 'text', ai: 'add',
+          q: 'Explain why 24 hours of light did <b>not</b> double the growth. Use the data.',
+          ph: 'Quote the numbers, then give reasons.',
+          points: [
+            { id: 'data', desc: 'Uses data: 24 h gave 15 g, not 20 g; only 1 g more than 18 h.', num: [15, 20, 14, 1, 10], numNeed: 2, m: [[/\d/]],
+              hints: ['What did “double” mean in numbers, and what did she actually get?', 'Compare 12 h with 24 h, and 18 h with 24 h.', 'Doubling would give ___ g, but 24 h gave only ___ g.'] },
+            { id: 'other', desc: 'Another factor becomes limiting (e.g. CO₂ concentration, temperature, minerals).', m: [[/co2|carbon dioxide|temperature|mineral|nutrient|water/, /limit/], [/other|another/, /factor|limit/]],
+              hints: ['When light is plentiful, what else could hold photosynthesis back?', 'Think of the other limiting factors from the graphs you know.', 'With so much light, ___ becomes the limiting factor.'] },
+            { id: 'resp', desc: 'Respiration continues all the time and uses up some of the glucose made.', m: [[W.resp]],
+              hints: ['Is all the glucose a plant makes turned into growth?', 'Which process uses glucose day and night?', '___ uses up some of the glucose, so not all of it becomes growth.'] },
+            { id: 'heat', desc: 'Heat from the LEDs raises temperature above the optimum / enzymes work less well (or plants lose more water).', m: [[/heat|hot|warm|temperature/, /enzyme|optimum|denatur|too high|water loss|transpir/]],
+              hints: ['The story mentions heat. Could that matter?', 'What do high temperatures do to enzymes?', 'Heat from the LEDs may raise the temperature above the ___ .'] },
+          ],
+          miscon: [
+            { id: 'sleep', desc: 'Thinks plants need to sleep / rest at night.', re: /sleep|rest|tired/, q: 'Plants do not sleep. Instead, which <i>factor</i> might stop extra light from helping?' },
+          ],
+        },
+        {
+          id: 'c', skill: 'evaluate', marks: 2, type: 'text', ai: 'add',
+          q: 'The manager now chooses <b>18 hours</b> instead of 24. Suggest and justify why.',
+          ph: 'Compare what she gains with what it costs.',
+          points: [
+            { id: 'small', desc: 'Going from 18 h to 24 h adds only 1 g (14 → 15 g).', num: [1, 14, 15], numNeed: 1, m: [[/\d|small|little|only/]],
+              hints: ['How much extra lettuce do the last 6 hours give?', 'Compare 18 h and 24 h on the graph.', 'From 18 h to 24 h growth only rises from ___ g to ___ g.'] },
+            { id: 'cost', desc: 'Electricity/energy cost of 6 more hours is not worth the small gain (also less heat).', m: [[/electric|energy|cost|money|bill|expens|power|cheaper|save/]],
+              hints: ['Lights use something that farms pay for. What?', 'Weigh the cost of 6 more hours of light against the extra growth.', 'The extra ___ cost of 6 more hours is not worth the small gain.'] },
+          ],
+          miscon: [],
+        },
+      ],
+    },
+    ],
+  });
+})(typeof COACH !== 'undefined' ? COACH : require('../core.js'));
+
+;
+/* ═══ Curio Coach marking engine (pure: no DOM, runs in node for tests) ═══
+   mark(part, answer) → { score, max, boxes: { key: { met, unmet, mis } }, choiceOK, mis }
+   answer = { choice?: index, text?: string, C?/E?/R?: string }
+   The rules are the core: they always work, offline too. The AI (if on) can only add:
+     - points on parts with ai:'add' (open "Suggest"/evaluate answers), shown with a 🤖 mark
+     - misconception questions (a question never gives the answer away) */
+
+function norm(t) {
+  return String(t || '').toLowerCase()
+    .replace(/₂/g, '2').replace(/c\s*o\s*2\b|c\.o\.2/g, 'co2').replace(/o\s*₂|o\s+2\b/g, 'o2')
+    .replace(/°\s*c\b/g, ' c').replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
+    .replace(/\s+/g, ' ').trim();
+}
+function nums(t) { return (norm(t).match(/\d+(?:\.\d+)?/g) || []).map(Number); }
+const near = (a, b) => Math.abs(a - b) <= Math.max(0.011, Math.abs(b) * 0.005);
+
+function hitPoint(pt, raw) {
+  const t = norm(raw);
+  if (!t) return false;
+  if (pt.notIf && pt.notIf.test(t)) return false;
+  if (pt.num) {
+    const ns = nums(t), got = pt.num.filter(v => ns.some(n => near(n, v))).length;
+    if (got < (pt.numNeed || 1)) return false;
+  }
+  if (!pt.m) return true;
+  return pt.m.some(g => g.every(re => re.test(t)));
+}
+
+// the boxes of a part, always as { key: { points, max } }
+function boxesOf(part) {
+  if (part.type === 'text') return { A: { points: part.points, max: part.marks } };
+  if (part.type === 'choice') return { R: part.boxes.R };
+  return part.boxes;
+}
+const textOf = (part, ans, key) => part.type === 'text' ? ans.text : ans[key];
+const allText = (part, ans) => part.type === 'text' ? ans.text || '' : Object.keys(boxesOf(part)).map(k => ans[k] || '').join(' \n ');
+
+function mark(part, ans, extra) {
+  extra = extra || {}; // { aiMet: Set of point ids, aiMis: Set of misconception ids }
+  const out = { boxes: {}, score: 0, max: part.marks, mis: [], ai: [] };
+  const B = boxesOf(part);
+  let pts = 0;
+  for (const [k, box] of Object.entries(B)) {
+    const txt = textOf(part, ans, k) || '';
+    const met = [], unmet = [];
+    for (const pt of box.points) {
+      if (hitPoint(pt, txt)) met.push(pt.id);
+      else if (extra.aiMet && extra.aiMet.has(pt.id) && part.ai === 'add' && words(txt) >= 3) { met.push(pt.id); out.ai.push(pt.id); }
+      else unmet.push(pt.id);
+    }
+    const cap = box.max != null ? box.max : (part.type === 'cer' ? box.points.length : part.marks);
+    const got = Math.min(cap, met.length);
+    out.boxes[k] = { met, unmet, got, cap, empty: !txt.trim() };
+    pts += got;
+  }
+  if (part.type === 'choice') { out.choiceOK = ans.choice === part.correct; pts += out.choiceOK ? 1 : 0; }
+  out.score = Math.min(part.marks, pts);
+  const t = norm(allText(part, ans));
+  for (const m of part.miscon || []) if (m.re.test(t) || (extra.aiMis && extra.aiMis.has(m.id))) out.mis.push(m.id);
+  return out;
+}
+function words(s) { return (String(s || '').trim().match(/\S+/g) || []).length; }
+
+/* One problem per box at a time (hint-ladder rule). Order: misconception question → choice → first unmet point.
+   A box that already has full marks shows no hint. */
+function hintsFor(part, res, rung) {
+  const out = [], B = boxesOf(part), keys = Object.keys(B);
+  if (part.type === 'choice' && !res.choiceOK) out.push({ box: 'choice', id: 'choice', r: part.choiceHints, rung: rung.choice || 0 });
+  const misBox = keys.find(k => res.boxes[k].got < res.boxes[k].cap) || keys[keys.length - 1];
+  for (const k of keys) {
+    const b = res.boxes[k], box = B[k];
+    if (k === misBox && res.mis.length) {
+      const m = part.miscon.find(x => x.id === res.mis[0]);
+      out.push({ box: k, id: 'mis:' + m.id, mis: true, t: m.q, extra: b.got >= b.cap });
+      continue;
+    }
+    if (b.got >= b.cap) continue;
+    if (b.empty) { out.push({ box: k, id: 'empty:' + k, empty: true }); continue; }
+    const pt = box.points.find(p => b.unmet.includes(p.id) && !p.bonus && p.hints);
+    if (pt) out.push({ box: k, id: pt.id, r: pt.hints, rung: rung[pt.id] || 0 });
+  }
+  return out;
+}
+
+/* climb: a hint shown last time whose problem is still there goes up one rung */
+function climb(prevHints, nowHints, rung) {
+  const prev = new Set((prevHints || []).map(h => h.id));
+  for (const h of nowHints) if (h.r && prev.has(h.id)) { rung[h.id] = Math.min(h.r.length - 1, (rung[h.id] || 0) + 1); h.rung = rung[h.id]; }
+}
+
+/* adaptive next step: tier up after a strong scenario, down after a weak one, aim at the weakest skill */
+function recommend(SCEN, done, skillStats, cur) {
+  const pct = cur ? cur.pct : null;
+  let tier = cur ? cur.tier : 1;
+  if (pct != null) tier = pct >= 0.7 ? Math.min(3, tier + 1) : pct < 0.4 ? Math.max(1, tier - 1) : tier;
+  const weak = Object.entries(skillStats).filter(([, s]) => s.max).sort((a, b) => a[1].got / a[1].max - b[1].got / b[1].max)[0];
+  const left = SCEN.filter(s => !done[s.id]);
+  if (!left.length) return null;
+  const score = s => (s.tier === tier ? 0 : Math.abs(s.tier - tier) * 2) - (weak && s.parts.some(p => p.skill === weak[0]) ? 1 : 0) + SCEN.indexOf(s) * 0.01;
+  const best = left.slice().sort((a, b) => score(a) - score(b))[0];
+  return { s: best, why: weak && best.parts.some(p => p.skill === weak[0]) ? weak[0] : null, tier };
+}
+
+if (typeof module !== 'undefined') module.exports = { norm, nums, hitPoint, mark, hintsFor, climb, recommend, boxesOf, words };
+
+;
+/* ═══ Curio Coach figures: exam-paper graphs (SVG + hover + table view), tables, drawn diagrams ═══ */
+function figEsc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+
+function lineSVG(f) {
+  const W = 560, H = 340, L = 64, R = 108, T = 16, B = 52;
+  const pw = W - L - R, ph = H - T - B;
+  const X = v => L + (v - f.x.min) / (f.x.max - f.x.min) * pw;
+  const Y = v => T + ph - (v - f.y.min) / (f.y.max - f.y.min) * ph;
+  let g = '';
+  // grid: minor every 1/5 major, major at each tick (recessive)
+  const mx = f.x.step / 5, my = f.y.step / 5;
+  for (let v = f.x.min; v <= f.x.max + 1e-9; v += mx) { const maj = Math.abs((v - f.x.min) / f.x.step - Math.round((v - f.x.min) / f.x.step)) < 1e-6; g += `<line x1="${X(v)}" y1="${T}" x2="${X(v)}" y2="${T + ph}" stroke="${maj ? '#C9CFDC' : '#E6E2D8'}" stroke-width="1"/>`; }
+  for (let v = f.y.min; v <= f.y.max + 1e-9; v += my) { const maj = Math.abs((v - f.y.min) / f.y.step - Math.round((v - f.y.min) / f.y.step)) < 1e-6; g += `<line x1="${L}" y1="${Y(v)}" x2="${L + pw}" y2="${Y(v)}" stroke="${maj ? '#C9CFDC' : '#E6E2D8'}" stroke-width="1"/>`; }
+  // axes + ticks
+  g += `<line x1="${L}" y1="${T + ph}" x2="${L + pw}" y2="${T + ph}" stroke="#1B2F5E" stroke-width="1.5"/><line x1="${L}" y1="${T}" x2="${L}" y2="${T + ph}" stroke="#1B2F5E" stroke-width="1.5"/>`;
+  for (let v = f.x.min; v <= f.x.max + 1e-9; v += f.x.step) g += `<line x1="${X(v)}" y1="${T + ph}" x2="${X(v)}" y2="${T + ph + 5}" stroke="#1B2F5E"/><text x="${X(v)}" y="${T + ph + 19}" text-anchor="middle" font-size="12" fill="#1B2F5E">${+v.toFixed(2)}</text>`;
+  for (let v = f.y.min; v <= f.y.max + 1e-9; v += f.y.step) g += `<line x1="${L - 5}" y1="${Y(v)}" x2="${L}" y2="${Y(v)}" stroke="#1B2F5E"/><text x="${L - 9}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="#1B2F5E">${+v.toFixed(2)}</text>`;
+  g += `<text x="${L + pw / 2}" y="${H - 10}" text-anchor="middle" font-size="13" font-weight="700" fill="#1B2F5E">${figEsc(f.x.label)}</text>`;
+  g += `<text transform="translate(16 ${T + ph / 2}) rotate(-90)" text-anchor="middle" font-size="13" font-weight="700" fill="#1B2F5E">${figEsc(f.y.label)}</text>`;
+  // series: 2px lines, 8px markers with a surface ring, direct label at the line end
+  const ends = [];
+  f.series.forEach((s, si) => {
+    const d = s.pts.map(([x, y], i) => `${i ? 'L' : 'M'}${X(x).toFixed(1)},${Y(y).toFixed(1)}`).join('');
+    g += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" ${s.dash ? 'stroke-dasharray="7 5"' : ''}/>`;
+    s.pts.forEach(([x, y]) => {
+      g += `<circle cx="${X(x)}" cy="${Y(y)}" r="4" fill="${s.dash ? '#FBF8F2' : s.color}" stroke="${s.color}" stroke-width="2"/>`;
+      g += `<circle class="dpt" cx="${X(x)}" cy="${Y(y)}" r="12" fill="transparent" data-tip="${figEsc(s.name)}: ${x} → ${y}"><title>${figEsc(s.name)}: ${x}, ${y}</title></circle>`;
+    });
+    if (f.series.length > 1) { const [lx, ly] = s.pts[s.pts.length - 1]; ends.push({ y: Y(ly), x: X(lx), s }); }
+  });
+  ends.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 16) ends[i].y = ends[i - 1].y + 16;
+  for (const e of ends) g += `<line x1="${e.x + 6}" y1="${e.y}" x2="${e.x + 14}" y2="${e.y}" stroke="${e.s.color}" stroke-width="2"/><text x="${e.x + 18}" y="${e.y + 4}" font-size="12.5" font-weight="800" fill="#1B2F5E">${figEsc(e.s.name)}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${figEsc(f.cap)}">${g}</svg>`;
+}
+
+function tableHTML(head, rows) {
+  return `<div class="tw"><table><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+
+const DIAGRAMS = {
+  // variegated leaf: before (green/white) and after iodine (blue-black/brown)
+  leaf() {
+    const leafPath = 'M0,-95 C52,-70 62,10 0,95 C-62,10 -52,-70 0,-95Z';
+    const inner = 'M0,-70 C34,-50 40,8 0,68 C-40,8 -34,-50 0,-70Z'; // centre region = green; rim = white
+    const one = (x, rim, mid, lab, sub) => `<g transform="translate(${x} 125)">
+      <path d="${leafPath}" fill="${rim}" stroke="#1B2F5E" stroke-width="2"/>
+      <path d="${inner}" fill="${mid}"/>
+      <path d="M0,-92 L0,92" stroke="#1B2F5E" stroke-width="1.5" opacity=".5"/>
+      <path d="M0,95 L0,118" stroke="#1B2F5E" stroke-width="3"/>
+      <text y="-108" text-anchor="middle" font-size="13" font-weight="800" fill="#1B2F5E">${lab}</text>
+      <text y="140" text-anchor="middle" font-size="12" fill="#1B2F5E">${sub}</text></g>`;
+    return `<svg viewBox="0 0 520 280" role="img" aria-label="Left: the leaf before the test, green in the middle and white around the edge. Right: after iodine, the middle is blue-black and the edge is yellow-brown.">
+      ${one(130, '#F4F1E6', '#3E9B4F', 'Before the test', 'green centre, white edge')}
+      <text x="260" y="130" text-anchor="middle" font-size="26" fill="#1B2F5E">→</text>
+      <text x="260" y="152" text-anchor="middle" font-size="11" fill="#1B2F5E">iodine</text>
+      ${one(390, '#C98A3A', '#1E2235', 'After iodine', 'blue-black centre, yellow-brown edge')}</svg>`;
+  },
+  // stuck A-frame tower: sun top-left, top troughs bright, lower troughs shaded
+  tower() {
+    let g = `<circle cx="60" cy="52" r="26" fill="#F5C842"/>`;
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; g += `<line x1="${60 + Math.cos(a) * 32}" y1="${52 + Math.sin(a) * 32}" x2="${60 + Math.cos(a) * 42}" y2="${52 + Math.sin(a) * 42}" stroke="#E0A82E" stroke-width="3" stroke-linecap="round"/>`; }
+    g += `<polygon points="300,40 200,280 400,280" fill="none" stroke="#1B2F5E" stroke-width="3"/>`;
+    g += `<polygon points="300,40 200,280 210,280 300,64" fill="rgba(27,47,94,.06)"/>`;
+    const rows = 6;
+    for (let i = 0; i < rows; i++) {
+      const y = 70 + i * 38, half = 12 + (y - 40) * 100 / 240;
+      const shade = i / (rows - 1); // 0 top → 1 bottom
+      const leaf = `rgb(${Math.round(70 - shade * 25)},${Math.round(170 - shade * 80)},${Math.round(80 - shade * 30)})`;
+      for (const side of [-1, 1]) {
+        const x = 300 + side * (half + 6);
+        g += `<rect x="${x - 22}" y="${y}" width="44" height="12" rx="3" fill="#8C6A4A" stroke="#1B2F5E" stroke-width="1.2"/>`;
+        const n = 3, sz = 9 - shade * 4;
+        for (let k = 0; k < n; k++) g += `<ellipse cx="${x - 13 + k * 13}" cy="${y - sz / 2 + 1}" rx="${sz * .8}" ry="${sz / 2 + 1}" fill="${leaf}"/>`;
+      }
+    }
+    g += `<rect x="198" y="70" width="204" height="210" fill="url(#shd)" pointer-events="none"/>`;
+    g += `<text x="440" y="82" font-size="12.5" font-weight="800" fill="#1B2F5E">top troughs</text><text x="440" y="98" font-size="12" fill="#1B2F5E">big lettuce</text>`;
+    g += `<text x="440" y="252" font-size="12.5" font-weight="800" fill="#1B2F5E">bottom troughs</text><text x="440" y="268" font-size="12" fill="#1B2F5E">small lettuce</text>`;
+    g += `<text x="300" y="304" text-anchor="middle" font-size="12" fill="#1B2F5E">about 9 m tall · tower stuck, not turning</text>`;
+    return `<svg viewBox="0 0 560 316" role="img" aria-label="An A-frame tower with six levels of lettuce troughs on each side. The sun is at the top left. Lettuce at the top is large; lettuce at the bottom is small.">
+      <defs><linearGradient id="shd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2F5E" stop-opacity="0"/><stop offset="1" stop-color="#1B2F5E" stop-opacity=".22"/></linearGradient></defs>${g}</svg>`;
+  },
+};
+
+function figureHTML(f, id) {
+  if (!f) return '';
+  let body = '', bar = '';
+  if (f.type === 'line') {
+    body = `<div class="figwrap">${lineSVG(f)}<div class="tip" role="presentation"></div></div><div class="figtab" hidden>${tableHTML([figEsc(f.x.label), ...f.series.map(s => figEsc(s.name) + ' · ' + figEsc(f.y.label))], f.series[0].pts.map(([x], i) => [x, ...f.series.map(s => s.pts[i] ? s.pts[i][1] : '–')]))}</div>`;
+    bar = `<div class="figbar"><button class="linkbtn" type="button" data-figtab aria-expanded="false">Show the data as a table</button></div>`;
+  } else if (f.type === 'table') body = tableHTML(f.head, f.rows);
+  else if (f.type === 'svg') body = DIAGRAMS[f.svg]();
+  return `<figure class="fig" id="fig-${id}"><figcaption>${f.cap}</figcaption>${body}${bar}</figure>`;
+}
+
+function wireFigure(f, id) {
+  if (!f || f.type !== 'line') return;
+  const fig = document.getElementById('fig-' + id), tip = fig.querySelector('.tip'), wrap = fig.querySelector('.figwrap'), svg = fig.querySelector('svg');
+  fig.querySelectorAll('.dpt').forEach(c => {
+    c.addEventListener('mouseenter', () => {
+      const r = c.getBoundingClientRect(), w = wrap.getBoundingClientRect();
+      tip.textContent = c.dataset.tip; tip.style.left = (r.left + r.width / 2 - w.left) + 'px'; tip.style.top = (r.top + r.height / 2 - w.top) + 'px'; tip.style.opacity = 1;
+    });
+    c.addEventListener('mouseleave', () => { tip.style.opacity = 0; });
+  });
+  const b = fig.querySelector('[data-figtab]'), tab = fig.querySelector('.figtab');
+  b.onclick = () => { const show = tab.hidden; tab.hidden = !show; b.setAttribute('aria-expanded', show); b.textContent = show ? 'Hide the table' : 'Show the data as a table'; };
+  void svg;
+}
+
+;
+/* ═══ Curio Coach: page logic ═══
+   Needs core.js + chapters/*.js + engine.js + figures.js (concatenated before this by build.cjs).
+   Routes: coach.html → chapter picker · ?ch=<chapter> → its levels · ?ch=<chapter>&s=<scenario> → a scenario. */
+(() => {
+  'use strict';
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const { SKILLS, TIERS, CHAPTERS, SUBJECTS } = COACH;
+  const KEY = 'coach-v2';
+  const SESSION_WORDS = { check: '✔ Check', where: 'above the questions in Curio Coach', what: 'answers, Coach’s mark and their own guessed mark', what2: 'the marking points they missed and any misconceptions', title: 'Class Coach session', final: false };
+
+  /* ── saved state, one slot per chapter: answers, self-ratings, results, hint rungs (this browser only) ── */
+  const blank = () => ({ ans: {}, self: {}, res: {}, rung: {}, hints: {}, cur: null });
+  const ALL = (() => {
+    let a; try { a = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* */ }
+    a = a && a.ch ? a : { ch: {} };
+    try { const old = JSON.parse(localStorage.getItem('coach-ps-v1')); if (old && !a.ch.photosynthesis) { a.ch.photosynthesis = Object.assign(blank(), old); localStorage.removeItem('coach-ps-v1'); } } catch (e) { /* */ }
+    return a;
+  })();
+  let CH = null, SCENARIOS = [], CONCEPTS = {}, ST = blank();
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ALL)); } catch (e) { /* private window: progress just isn't kept */ } };
+  const keyOf = (s, p) => s.id + '/' + p.id;
+  const scen = id => SCENARIOS.find(s => s.id === id);
+  const setURL = (ch, s, push) => { const u = new URL(location.href); u.search = ''; if (ch) u.searchParams.set('ch', ch); else u.searchParams.set('home', ''); if (s) u.searchParams.set('s', s); if (u.href !== location.href) history[push ? 'pushState' : 'replaceState'](null, '', u); };
+
+  /* ── AI status ── */
+  const AI = { on: false, known: false };
+  async function aiProbe() {
+    try {
+      const r = await fetch('/api/coach', { cache: 'no-store' });
+      AI.on = r.ok && (await r.json()).ai === true;
+    } catch (e) { AI.on = false; }
+    AI.known = true; drawAI();
+  }
+  function drawAI(note) {
+    const el = $('#aist');
+    el.classList.toggle('on', AI.on);
+    el.innerHTML = `<span class="dot"></span><span>${AI.on
+      ? '<b>AI feedback on.</b> Rules mark your answer first; a free AI model then double-checks it against the same marking points and may spot an idea the rules missed.'
+      : '<b>Rules-only feedback.</b> Your answers are marked by Curio Coach’s own rules. AI double-checking is off' + (note ? ` (${esc(note)})` : ' right now') + '.'}</span>`;
+  }
+  async function aiCheck(key, text) {
+    if (!AI.on || (text.trim().match(/\S+/g) || []).length < 3) return null;
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 9000);
+    try {
+      const r = await fetch('/api/coach', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, text }), signal: ctl.signal });
+      const j = await r.json();
+      if (j.ai === false) { AI.on = false; drawAI(j.busy ? 'daily limit reached, back tomorrow' : 'not available'); return null; }
+      return j;
+    } catch (e) { return null; } finally { clearTimeout(to); }
+  }
+
+  /* ── skill + concept stats from the latest results ── */
+  function stats(ch, st) {
+    ch = ch || CH; st = st || ST;
+    const sk = {}, done = {};
+    for (const k of Object.keys(SKILLS)) sk[k] = { got: 0, max: 0 };
+    let selfN = 0, selfHit = 0, selfOver = 0, selfUnder = 0;
+    for (const s of ch.scenarios) {
+      let all = true, got = 0, max = 0;
+      for (const p of s.parts) {
+        const r = st.res[keyOf(s, p)];
+        if (!r) { all = false; continue; }
+        sk[p.skill].got += r.score; sk[p.skill].max += r.max; got += r.score; max += r.max;
+        const self = r.self;
+        if (self != null) { selfN++; if (self === r.score) selfHit++; else if (self > r.score) selfOver++; else selfUnder++; }
+      }
+      if (all) done[s.id] = { got, max, pct: max ? got / max : 0, tier: s.tier };
+    }
+    return { sk, done, selfN, selfHit, selfOver, selfUnder };
+  }
+  function nextFor(fromId) {
+    const st = stats();
+    const cur = fromId && st.done[fromId] ? st.done[fromId] : null;
+    return recommend(SCENARIOS, st.done, st.sk, cur);
+  }
+
+  /* ── sidebar ── */
+  function drawList() {
+    if (!CH) {
+      $('#list-h').textContent = 'Chapters';
+      $('#list').innerHTML = Object.entries(groupBySubject()).map(([sub, chs]) => `<div class="tier"><div class="tier-h"><span aria-hidden="true">${SUBJECTS[sub] || '📘'}</span>${esc(sub)}</div>
+        ${chs.map(c => { const d = Object.keys(stats(c, ALL.ch[c.id] || blank()).done).length; return `<button class="sc" type="button" data-ch="${c.id}"><span class="ic" aria-hidden="true">${c.icon}</span><span class="nm">${esc(c.title)}</span>${d ? `<span class="sco done">${d}/${c.scenarios.length}</span>` : ''}</button>`; }).join('')}</div>`).join('');
+      $$('#list .sc').forEach(b => b.onclick = () => enter(b.dataset.ch, true));
+      return;
+    }
+    $('#list-h').innerHTML = `<button class="back" type="button" data-home>← All chapters</button><span class="chn">${CH.icon} ${esc(CH.title)}</span>`;
+    $('#list-h [data-home]').onclick = () => home(true);
+    const st = stats(), rec = ST.cur && st.done[ST.cur] ? nextFor(ST.cur) : null;
+    $('#list').innerHTML = [1, 2, 3].map(t => `<div class="tier"><div class="tier-h"><span class="st">${TIERS[t].stars}</span>${TIERS[t].name}<small>${TIERS[t].note}</small></div>
+      ${SCENARIOS.filter(s => s.tier === t).map(s => {
+        const d = st.done[s.id], some = s.parts.some(p => ST.res[keyOf(s, p)]);
+        const tag = rec && rec.s.id === s.id ? '<span class="next">next</span>' : d ? `<span class="sco done">✓ ${d.got}/${d.max}</span>` : some ? '<span class="sco">in progress</span>' : '';
+        return `<button class="sc" type="button" data-s="${s.id}" aria-current="${ST.cur === s.id}"><span class="ic" aria-hidden="true">${s.icon}</span><span class="nm">${esc(s.title)}</span>${tag}</button>`;
+      }).join('')}</div>`).join('');
+    $$('#list .sc').forEach(b => b.onclick = () => open(b.dataset.s, true, true));
+  }
+  function groupBySubject() { const g = {}; for (const c of CHAPTERS) (g[c.subject] ||= []).push(c); return g; }
+  function drawProg() {
+    $('#prog-panel').hidden = !CH;
+    if (!CH) return;
+    const st = stats();
+    const rows = Object.entries(SKILLS).map(([k, v]) => {
+      const s = st.sk[k], p = s.max ? Math.round(s.got / s.max * 100) : 0;
+      return `<div class="sk${s.max ? '' : ' none'}" title="${esc(v.tip)}"><span aria-hidden="true">${v.icon}</span><span>${v.name}</span><span class="bar" role="img" aria-label="${v.name}: ${s.max ? s.got + ' of ' + s.max + ' marks' : 'not tried yet'}"><i style="width:${p}%"></i></span><span class="v">${s.max ? s.got + '/' + s.max : '–'}</span></div>`;
+    }).join('');
+    let cal = '<div class="calib">Guess your mark before each check. Over time you will see how well you judge your own answers.</div>';
+    if (st.selfN) {
+      const pct = Math.round(st.selfHit / st.selfN * 100);
+      const lean = st.selfOver > st.selfUnder * 1.5 ? 'You tend to <b>overestimate</b>: read your answer against the question once more before you check.' : st.selfUnder > st.selfOver * 1.5 ? 'You tend to <b>underestimate</b>: you know more than you think!' : 'Your guesses are balanced.';
+      cal = `<div class="calib">🎯 <b>Self-check:</b> your guess matched Coach’s mark on <b>${st.selfHit} of ${st.selfN}</b> parts (${pct}%). ${lean}</div>`;
+    }
+    $('#prog').innerHTML = rows + cal + '<button class="reset" type="button" id="reset">' + `Clear my ${esc(CH.title)} answers` + '</button>';
+    $('#reset').onclick = () => {
+      const b = $('#reset');
+      if (b.dataset.sure) { ST = ALL.ch[CH.id] = blank(); save(); start(); drawSide(); return; }
+      b.dataset.sure = '1'; b.textContent = `Tap again to clear ${CH.title} on this device`;
+      setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = `Clear my ${CH.title} answers`; } }, 4000);
+    };
+  }
+  const drawSide = () => { drawList(); drawProg(); };
+
+  /* ── home: pick a chapter ── */
+  function home(push) {
+    CH = null; SCENARIOS = []; CONCEPTS = {}; ALL.last = null; save(); setURL(null, null, push);
+    $('#stage').innerHTML = `<div class="panel start"><h2>Pick a chapter</h2>
+      <p>Each chapter has new scenarios at three levels. Your progress is kept separately for every chapter.</p>
+      ${Object.entries(groupBySubject()).map(([sub, chs]) => `<div class="subj"><div class="subj-h"><span aria-hidden="true">${SUBJECTS[sub] || '📘'}</span> ${esc(sub)}</div><div class="chaps">
+        ${chs.map(c => { const st = stats(c, ALL.ch[c.id] || blank()), d = Object.keys(st.done).length, n = c.scenarios.length;
+          return `<button class="chap" type="button" data-ch="${c.id}"><span class="ci" aria-hidden="true">${c.icon}</span><span class="ct"><b>${esc(c.title)}</b><small>${esc(c.levels)} · ${n} scenarios</small><span class="cb">${esc(c.blurb)}</span>
+            <span class="cp"><span class="bar"><i style="width:${Math.round(d / n * 100)}%"></i></span>${d ? `${d}/${n} done` : 'Not started'}</span></span></button>`; }).join('')}</div></div>`).join('')}
+      <p class="note">More chapters are on the way. Teachers: each chapter has its own class session code.</p></div>`;
+    $$('.chap').forEach(b => b.onclick = () => enter(b.dataset.ch, true));
+    drawSide();
+  }
+  function enter(id, push, sid) {
+    const c = COACH.chapter(id); if (!c) return home();
+    CH = c; SCENARIOS = c.scenarios; CONCEPTS = c.concepts; ST = ALL.ch[id] ||= blank(); ALL.last = id; save();
+    if (window.CERSession) CERSession.init({ sim: 'coach-' + id, name: 'Curio Coach: ' + c.title, words: SESSION_WORDS });
+    if (sid && scen(sid)) open(sid, push, push); else if (ST.cur && scen(ST.cur) && !push) open(ST.cur, false, false); else start(push);
+  }
+
+  /* ── chapter start screen: pick a level ── */
+  function start(push) {
+    ST.cur = null; save(); setURL(CH.id, null, push);
+    $('#stage').innerHTML = `<div class="panel start"><div class="crumb"><button class="back" type="button" data-home>← All chapters</button></div><h2>${CH.icon} ${esc(CH.title)}: where would you like to start?</h2>
+      <p>Pick a level. After each scenario, Coach suggests what to try next, based on how you did.</p>
+      <div class="tiers">${[1, 2, 3].filter(t => SCENARIOS.some(s => s.tier === t)).map(t => `<button class="tierbtn" type="button" data-t="${t}"><span class="st">${TIERS[t].stars}</span><b>${TIERS[t].name}</b><small>${TIERS[t].note}</small></button>`).join('')}</div>
+      <p class="note">Not sure? Start with ★ Foundation. Coach moves you up when you are ready.</p></div>`;
+    $$('.tierbtn').forEach(b => b.onclick = () => open(SCENARIOS.find(s => s.tier === +b.dataset.t).id, true, true));
+    $('#stage [data-home]').onclick = () => home(true);
+    drawSide();
+  }
+
+  /* ── one scenario ── */
+  function open(id, scroll, push) {
+    const s = scen(id); if (!s) return start();
+    ST.cur = id; save(); setURL(CH.id, id, push);
+    const simHref = !CH.sim ? '' : s.sim && s.sim.href || (CH.sim.params ? `${CH.sim.href}?mode=${s.sim.mode}&lvl=${s.sim.lvl}` : CH.sim.href);
+    $('#stage').innerHTML = `<div class="panel">
+        <div class="crumb"><button class="back" type="button" data-home>← All chapters</button><span aria-hidden="true">›</span><button class="back" type="button" data-levels>${CH.icon} ${esc(CH.title)}</button></div>
+        <div class="scen-h"><span class="big" aria-hidden="true">${s.icon}</span><div><h2>${esc(s.title)}</h2>
+          <div class="meta"><span class="chip st" title="${TIERS[s.tier].name}">${TIERS[s.tier].stars} ${TIERS[s.tier].name}</span>${s.concepts.map(c => `<span class="chip">${CONCEPTS[c]}</span>`).join('')}</div></div></div>
+        <div class="story">${s.story}</div>
+        ${figureHTML(s.fig, s.id)}
+        ${simHref ? `<a class="simlink" href="${simHref}" target="_blank" rel="noopener">🔬 Test it in ${esc(CH.sim.name)} <small>${esc(s.sim.label)} ↗</small></a>` : ''}
+      </div>
+      <div id="cer-sess"></div>
+      ${s.parts.map(p => partHTML(s, p)).join('')}
+      <div id="done"></div>`;
+    wireFigure(s.fig, s.id);
+    for (const p of s.parts) { wirePart(s, p); const r = ST.res[keyOf(s, p)]; if (r) showFB(s, p, r, false); }
+    drawDone(s);
+    $('#stage [data-home]').onclick = () => home(true);
+    $('#stage [data-levels]').onclick = () => start(true);
+    if (window.CERSession) CERSession.mount($('#cer-sess'), { inv: s.id, invName: s.title, lvl: 'coach' });
+    drawSide();
+    if (scroll) $('#stage').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  // worked examples per skill, tagged with their topic; the first whose topic is not this chapter is shown
+  const GUIDE = {
+    describe: [{ t: 'transport-in-plants', q: 'Describe how the rate of water loss from a leafy shoot changes with wind speed.', a: 'As wind speed increases from 0 to 4 m/s, water loss increases from 2 g to 8 g per hour. Above 4 m/s, it levels off at 8 g per hour.' },
+      { t: 'rate-of-reaction', q: 'Describe how the volume of gas changes with time.', a: 'The volume rises quickly at first, then more slowly, and levels off at 60 cm³ after 4 minutes.' }],
+    explain: [{ t: 'osmosis', q: 'Explain why potato strips in a concentrated salt solution lose mass.', a: 'Water moves out of the potato cells <b>by osmosis</b>, from the cell sap (higher water potential) to the salt solution (lower water potential), through the partially permeable membrane. <b>So</b> the strips lose mass.' },
+      { t: 'heat-transfer', q: 'Explain why a metal spoon in hot soup feels hotter than a plastic one.', a: 'Metal is a good <b>conductor</b>: its free electrons carry thermal energy quickly along the spoon, <b>so</b> the handle heats up. Plastic is an insulator.' }],
+    suggest: [{ t: 'respiration', q: 'Suggest why a runner keeps breathing fast after a race.', a: 'To take in extra oxygen to break down the lactic acid made during anaerobic respiration (to repay the oxygen debt).' },
+      { t: 'heat-transfer', q: 'Suggest why railway tracks have small gaps between sections.', a: 'So the rails have room to expand on hot days without buckling.' }],
+    predict: [{ t: 'transport-in-plants', q: 'Predict the effect of raising the humidity on the rate of transpiration. Give a reason.', a: 'The rate will <b>decrease</b>, <b>because</b> the water vapour concentration gradient between the leaf air spaces and the air is smaller, so water vapour diffuses out more slowly.' },
+      { t: 'rate-of-reaction', q: 'Predict the effect of using powdered marble instead of marble chips. Give a reason.', a: 'The reaction will be <b>faster</b>, <b>because</b> powder has a larger surface area, so collisions with the acid are more frequent.' }],
+    calculate: [{ t: 'any', q: 'Masses: 4.1 g, 3.9 g, 6.8 g, 4.0 g. Find the mean.', a: '6.8 g is anomalous, so leave it out. Mean = (4.1 + 3.9 + 4.0) ÷ 3 = <b>4.0 g</b>.' }],
+    evaluate: [{ t: 'heart', q: 'A student claims exercise always doubles heart rate. Resting: 70 beats/min. After jogging: 120 beats/min. Evaluate the claim.', a: 'I <b>disagree</b>. Heart rate rose from 70 to 120 beats/min, which is less than double (140). The rise depends on how hard the exercise is, so “always doubles” is not supported.' },
+      { t: 'rate-of-reaction', q: 'A student claims a catalyst makes more product. Without catalyst: 60 cm³ of gas in 8 min. With catalyst: 60 cm³ in 3 min. Evaluate the claim.', a: 'I <b>disagree</b>. Both made 60 cm³; the catalyst only made it faster (3 min instead of 8 min).' }],
+  };
+  const guideFor = skill => (GUIDE[skill] || []).find(g => g.t !== CH.id) || GUIDE[skill][0];
+  const CER_GUIDE = `<p><b>Claim:</b> one sentence that answers the question. <b>Evidence:</b> what was observed or measured, with numbers and units. <b>Reasoning:</b> the science idea that links the evidence to the claim (use <i>because</i>, <i>so</i>).</p>`;
+
+  function partHTML(s, p) {
+    const k = keyOf(s, p), a = ST.ans[k] || {}, sk = SKILLS[p.skill], g = guideFor(p.skill);
+    const box = (bk, b) => `<div class="fld"><label for="t-${k}-${bk}"><span class="k">${bk === 'A' ? '✎' : bk}</span>${b.label || 'Your answer'}</label>
+      <textarea id="t-${k}-${bk}" data-box="${bk}" placeholder="${esc(b.ph || p.ph || '')}" spellcheck="true">${esc(bk === 'A' ? a.text || '' : a[bk] || '')}</textarea><div class="boxfb" data-bfb="${bk}"></div></div>`;
+    let inputs = '';
+    if (p.type === 'choice') inputs = `<fieldset class="choices"><legend class="sr">Your prediction</legend>${p.choices.map((c, i) => `<label class="choice"><input type="radio" name="c-${k}" value="${i}" ${a.choice === i ? 'checked' : ''}> ${esc(c)}</label>`).join('')}</fieldset>` + box('R', p.boxes.R);
+    else if (p.type === 'cer') inputs = Object.entries(p.boxes).map(([bk, b]) => box(bk, b)).join('');
+    else inputs = box('A', { label: 'Your answer', ph: p.ph });
+    const self = ST.self[k];
+    return `<article class="part" id="p-${k}" aria-label="Part ${p.id}">
+      <div class="part-h"><span class="lt">(${p.id})</span><span class="skill" title="${esc(sk.tip)}">${sk.icon} ${sk.name}</span><span class="marks">[${p.marks} mark${p.marks > 1 ? 's' : ''}]</span></div>
+      <p class="q">${p.q}</p>
+      <details class="guide"><summary>🧭 How to answer a “${sk.name}” question</summary><div><p>${sk.tip}</p>${p.type === 'cer' ? CER_GUIDE : ''}
+        <p class="ex"><i>Example on a different topic:</i><br>${g.q}<br>→ ${g.a}</p></div></details>
+      ${inputs}
+      <div class="self" role="group" aria-label="Guess your mark"><span>🎯 Before you check: how many marks will you get?</span><span class="seg">${Array.from({ length: p.marks + 1 }, (_, i) => `<button type="button" data-self="${i}" aria-pressed="${self === i}">${i}</button>`).join('')}</span></div>
+      <div class="act"><button class="btn" type="button" data-check ${self == null ? 'disabled' : ''}>✔ Check</button><span class="why">${self == null ? 'Guess your mark first.' : ''}</span></div>
+      <div class="fbw" aria-live="polite"></div>
+    </article>`;
+  }
+
+  function readAns(s, p) {
+    const el = $(`#p-${CSS.escape(keyOf(s, p))}`), a = {};
+    $$('textarea', el).forEach(t => { if (t.dataset.box === 'A') a.text = t.value; else a[t.dataset.box] = t.value; });
+    const c = $('input[type=radio]:checked', el); if (c) a.choice = +c.value;
+    return a;
+  }
+  function wirePart(s, p) {
+    const k = keyOf(s, p), el = $(`#p-${CSS.escape(k)}`);
+    const keep = () => { ST.ans[k] = readAns(s, p); save(); };
+    $$('textarea', el).forEach(t => t.addEventListener('input', keep));
+    $$('input[type=radio]', el).forEach(r => r.addEventListener('change', keep));
+    $$('[data-self]', el).forEach(b => b.onclick = () => {
+      ST.self[k] = +b.dataset.self; save();
+      $$('[data-self]', el).forEach(x => x.setAttribute('aria-pressed', x === b));
+      $('[data-check]', el).disabled = false; $('.why', el).textContent = '';
+    });
+    $('[data-check]', el).onclick = () => check(s, p);
+  }
+
+  /* ── check: rules now, AI second opinion after ── */
+  async function check(s, p) {
+    const k = keyOf(s, p), a = readAns(s, p); ST.ans[k] = a;
+    if (p.type === 'choice' && a.choice == null) { $(`#p-${CSS.escape(k)} .why`).textContent = 'Pick a prediction first.'; return; }
+    const empty = p.type === 'text' ? !(a.text || '').trim() : Object.keys(boxesOf(p)).every(b => !(a[b] || '').trim());
+    if (empty) { $(`#p-${CSS.escape(k)} .why`).textContent = 'Write your answer first.'; return; }
+    const res = mark(p, a);
+    res.self = ST.self[k];
+    const hs = hintsFor(p, res, ST.rung);
+    climb(ST.hints[k], hs, ST.rung);
+    ST.hints[k] = hs.map(h => ({ id: h.id }));
+    ST.res[k] = res; save();
+    showFB(s, p, res, true, hs);
+    drawSide(); drawDone(s);
+    send(s, p, a, res);
+
+    if (!AI.on) return;
+    const boxes = Object.keys(boxesOf(p));
+    const btn = $(`#p-${CSS.escape(k)} [data-check]`); btn.disabled = true;
+    const line = $(`#p-${CSS.escape(k)} .ailine`); if (line) line.innerHTML = '<span class="spin" aria-hidden="true"></span> Curio AI is reading your answer…';
+    const outs = await Promise.all(boxes.map(b => aiCheck(`${CH.id}/${s.id}/${p.id}/${b}`, p.type === 'text' ? a.text || '' : a[b] || '')));
+    btn.disabled = false;
+    if (JSON.stringify(readAns(s, p)) !== JSON.stringify(a)) return; // they kept typing: next check will ask again
+    const aiMet = new Set(), aiMis = new Set();
+    let any = false;
+    for (const o of outs) if (o) { any = true; (o.met || []).forEach(x => aiMet.add(x)); (o.mis || []).forEach(x => aiMis.add(x)); }
+    if (!any) { if (line) line.textContent = AI.on ? '🤖 AI could not check this one: the rules mark stands.' : ''; return; }
+    const res2 = mark(p, a, { aiMet, aiMis });
+    res2.self = res.self;
+    const added = res2.score - res.score, newMis = res2.mis.filter(m => !res.mis.includes(m));
+    if (added || newMis.length) {
+      const hs2 = hintsFor(p, res2, ST.rung);
+      ST.hints[k] = hs2.map(h => ({ id: h.id })); ST.res[k] = res2; save();
+      showFB(s, p, res2, false, hs2);
+      drawSide(); drawDone(s);
+      send(s, p, a, res2);
+    }
+    const l2 = $(`#p-${CSS.escape(k)} .ailine`);
+    if (l2) l2.textContent = added ? `🤖 Curio AI found ${added} more mark${added > 1 ? 's' : ''} the rules missed.` : newMis.length ? '🤖 Curio AI added a question for you to think about.' : '🤖 Curio AI agrees with this mark.';
+  }
+
+  function showFB(s, p, res, fresh, hs) {
+    const k = keyOf(s, p), el = $(`#p-${CSS.escape(k)}`);
+    hs = hs || hintsFor(p, res, ST.rung);
+    const B = boxesOf(p);
+    // per box: ✅ for the points earned (an "any one of these" list only says how many, so other answers stay secret)
+    const got = [];
+    if (p.type === 'choice') got.push(res.choiceOK ? '<div>✅ Prediction</div>' : '');
+    for (const [bk, b] of Object.entries(B)) {
+      const r = res.boxes[bk], alts = p.skill === 'suggest' || b.points.length > (b.max != null ? b.max : p.type === 'cer' ? b.points.length : p.marks);
+      const fbb = $(`[data-bfb="${bk}"]`, el);
+      if (fbb) { fbb.className = 'boxfb' + (r.got >= r.cap ? ' ok' : ''); fbb.textContent = p.type === 'cer' || p.type === 'choice' ? (r.got >= r.cap ? '✅ ' + (b.label || '') : '') : ''; }
+      for (const id of r.met) {
+        const pt = b.points.find(x => x.id === id), ai = res.ai.includes(id);
+        got.push(`<div class="${ai ? 'ai' : ''}">✅ ${alts ? (p.skill === 'suggest' ? 'A valid suggestion' : 'A valid point') : esc(pt.desc)}${ai ? ' <small>(🤖 spotted by AI)</small>' : ''}</div>`);
+      }
+    }
+    const self = res.self, d = self == null ? null : self - res.score;
+    const cal = d == null ? '' : d === 0 ? '🎯 Spot on: you judged your answer exactly.' : d > 0 ? `You guessed ${self}. A little optimistic: the hints show what is missing.` : `You guessed ${self}. You did better than you thought!`;
+    const RUNG = ['🤔 Think', '🔎 Look here', '🧩 Fill the gaps'];
+    const hint = h => {
+      if (h.empty) return `<div class="hint"><div class="rh">✍️ ${esc(B[h.box] && B[h.box].label || 'Answer')}</div><p>This box is empty. Have a go: even a short answer gets feedback.</p></div>`;
+      if (h.mis) return `<div class="hint mis"><div class="rh">💭 ${h.extra ? 'One more thing' : 'Think about this'}</div><p>${h.t}</p></div>`;
+      const where = h.box === 'choice' ? 'Your prediction' : p.type === 'text' ? '' : (B[h.box].label || '');
+      return `<div class="hint"><div class="rh">${RUNG[h.rung]}${where ? ` <span class="in">· ${esc(where)}</span>` : ''}</div><p>${h.r[h.rung]}</p>${h.rung < h.r.length - 1 ? `<button class="more" type="button" data-more="${esc(h.id)}">🪜 More help</button>` : ''}</div>`;
+    };
+    const full = res.score >= res.max;
+    $('.fbw', el).innerHTML = `<div class="fb">
+      <div class="score"><span class="n">${res.score}<small> / ${res.max} · Coach’s estimate</small></span><span class="cal">${cal}</span></div>
+      ${got.filter(Boolean).length ? `<div class="got">${got.join('')}</div>` : ''}
+      ${hs.map(hint).join('')}
+      ${full && !hs.length ? '<div class="got"><div>🌟 Full marks. Nice science writing.</div></div>' : hs.length ? '<div class="why">Change your answer, guess again if you like, and press ✔ Check.</div>' : ''}
+      <div class="ailine"></div></div>`;
+    $$('[data-more]', el).forEach(b => b.onclick = () => {
+      const id = b.dataset.more, h = hs.find(x => x.id === id);
+      ST.rung[id] = Math.min(h.r.length - 1, (ST.rung[id] || 0) + 1); h.rung = ST.rung[id]; save();
+      showFB(s, p, res, false, hs);
+    });
+  }
+
+  function drawDone(s) {
+    const box = $('#done'); if (!box) return;
+    const st = stats(), d = st.done[s.id];
+    if (!d) { box.innerHTML = ''; return; }
+    const rec = nextFor(s.id);
+    const msg = d.pct >= 0.7 ? 'Strong work.' : d.pct >= 0.4 ? 'Good progress.' : 'A tricky one.';
+    const why = rec ? (rec.s.tier > s.tier ? 'You are ready for a harder one.' : rec.s.tier < s.tier ? 'Let’s build up the basics first.' : '') + (rec.why ? ` It practises <b>${SKILLS[rec.why].name}</b>, your weakest skill so far.` : '') : '';
+    box.innerHTML = `<div class="done-card"><h3>${msg} <span class="tot">${d.got} / ${d.max}</span></h3>
+      <p>You can improve any part above and check again.</p>
+      ${rec ? `<p>👉 <b>Next for you:</b> ${rec.s.icon} ${esc(rec.s.title)} (${TIERS[rec.s.tier].stars}). ${why}</p><div class="act"><button class="btn" type="button" id="go-next">Next scenario →</button></div>`
+        : '<p>🎉 You have tried every ${esc(CH.title)} scenario. Go back to any part with a hint and aim for full marks.</p>'}</div>`;
+    const b = $('#go-next'); if (b) b.onclick = () => open(rec.s.id, true);
+  }
+
+  /* ── class session (optional): one row per part ── */
+  function send(s, p, a, res) {
+    if (!window.CERSession || !CERSession.active()) return;
+    const B = boxesOf(p), fb = { C: [], E: [], R: [] };
+    const mk = (part, okk, id, t) => fb[part].push({ k: okk, id, t });
+    const descOf = id => { for (const b of Object.values(B)) { const x = b.points.find(q => q.id === id); if (x) return x.desc; } return id; };
+    for (const m of res.mis) mk('C', 'bad', 'mis-' + m, 'Misconception? ' + p.miscon.find(x => x.id === m).desc);
+    const map = p.type === 'cer' ? { C: 'C', E: 'E', R: 'R' } : { A: 'C', R: p.type === 'choice' ? 'R' : 'C' };
+    if (p.type === 'choice') mk('C', res.choiceOK ? 'ok' : 'bad', 'choice', res.choiceOK ? 'prediction ok' : 'Prediction: chose "' + (p.choices[a.choice] || '') + '"');
+    for (const [bk, r] of Object.entries(res.boxes)) {
+      const part = map[bk] || 'C';
+      if (r.got >= r.cap) mk(part, 'ok', bk, 'ok');
+      else for (const id of r.unmet.filter(id => !B[bk].points.find(q => q.id === id).bonus).slice(0, Math.max(1, r.cap - r.got))) mk(part, r.got ? 'warn' : 'bad', id, 'Missed: ' + descOf(id));
+    }
+    const ansTxt = p.type === 'text' ? a.text : p.type === 'choice' ? `[${p.choices[a.choice] || '?'}] ${a.R || ''}` : a.C;
+    CERSession.attempt({ inv: `${s.id}/${p.id}`, invName: `${s.title} (${p.id}) · ${SKILLS[p.skill].name}`, lvl: 'coach',
+      claim: (ansTxt || '') + `  [Coach ${res.score}/${res.max}, guessed ${res.self == null ? '–' : res.self}${res.ai.length ? ', AI +' + res.ai.length : ''}]`,
+      evidence: p.type === 'cer' ? a.E || '' : '', reasoning: p.type === 'cer' ? a.R || '' : '', fb });
+  }
+
+  /* ── boot ── */
+  drawAI(); aiProbe();
+  const n = CHAPTERS.length, kick = $('#kicker'); if (kick) kick.textContent = `${n} chapter${n > 1 ? 's' : ''} so far · more on the way`;
+  function route() {
+    const q = new URLSearchParams(location.search), ch = q.get('ch'), sid = q.get('s');
+    if (ch && COACH.chapter(ch)) enter(ch, false, sid);
+    else if (!q.has('home') && ALL.last && COACH.chapter(ALL.last)) enter(ALL.last, false);
+    else home();
+  }
+  addEventListener('popstate', route);
+  route();
+  window.__coach = { get ST() { return ST; }, get CH() { return CH; }, home, enter, open, check, mark, AI };
+})();
+</script>
+<script id="space-js">
+/* Hero space: twinkling starfield, glinting stars, shooting stars */
+(function () {
+  'use strict';
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* ── space: twinkling starfield, glinting bright stars, shooting stars ── */
+  const sc = document.getElementById('stars');
+  let SW = 0, SH = 0, sx = null, STARS = [], SHOOT = null, nextShoot = 2.5, heroVisible = true;
+  const TINTS = ['240,237,232', '255,255,255', '200,215,255', '255,200,215', '220,200,255'];
+  function buildStars() {
+    if (!sc) return;
+    const r = sc.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+    SW = r.width; SH = r.height; sc.width = SW * d; sc.height = SH * d;
+    sx = sc.getContext('2d'); sx.setTransform(d, 0, 0, d, 0, 0);
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const n = Math.round(SW * SH / 2600);
+    STARS = [];
+    for (let i = 0; i < n; i++) {
+      const big = rnd() < 0.04, mid = !big && rnd() < 0.18;
+      STARS.push({ x: rnd() * SW, y: rnd() * SH, r: big ? 1.6 + rnd() : mid ? 1 + rnd() * .4 : .5 + rnd() * .5,
+        a: .25 + rnd() * .6, sp: .6 + rnd() * 2.2, ph: rnd() * 6.3, c: TINTS[Math.floor(rnd() * TINTS.length)], glint: big });
+    }
+  }
+  function drawSpace(t) {
+    if (!sx) return;
+    sx.clearRect(0, 0, SW, SH);
+    for (const s of STARS) {
+      const tw = RM ? 1 : .55 + .45 * Math.sin(t * s.sp + s.ph);
+      const a = s.a * tw;
+      sx.fillStyle = `rgba(${s.c},${a.toFixed(3)})`;
+      sx.beginPath(); sx.arc(s.x, s.y, s.r, 0, 7); sx.fill();
+      if (s.glint) { // 4-point sparkle with soft halo
+        const L = s.r * (4 + 4 * tw);
+        const gr = sx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 6);
+        gr.addColorStop(0, `rgba(${s.c},${(a * .5).toFixed(3)})`); gr.addColorStop(1, `rgba(${s.c},0)`);
+        sx.fillStyle = gr; sx.beginPath(); sx.arc(s.x, s.y, s.r * 6, 0, 7); sx.fill();
+        sx.strokeStyle = `rgba(${s.c},${(a * .9).toFixed(3)})`; sx.lineWidth = .8;
+        sx.beginPath(); sx.moveTo(s.x - L, s.y); sx.lineTo(s.x + L, s.y); sx.moveTo(s.x, s.y - L); sx.lineTo(s.x, s.y + L); sx.stroke();
+      }
+    }
+    // shooting star
+    if (!RM) {
+      if (!SHOOT && t > nextShoot) {
+        const fromLeft = Math.random() < .5;
+        SHOOT = { x: fromLeft ? Math.random() * SW * .5 : SW * (.5 + Math.random() * .5), y: Math.random() * SH * .35,
+          vx: (fromLeft ? 1 : -1) * (520 + Math.random() * 260), vy: 200 + Math.random() * 120, t0: t, life: .9 };
+      }
+      if (SHOOT) {
+        const k = (t - SHOOT.t0) / SHOOT.life;
+        if (k >= 1) { SHOOT = null; nextShoot = t + 3 + Math.random() * 4; }
+        else {
+          const hx = SHOOT.x + SHOOT.vx * (t - SHOOT.t0), hy = SHOOT.y + SHOOT.vy * (t - SHOOT.t0);
+          const tl = .16, tx = hx - SHOOT.vx * tl, ty = hy - SHOOT.vy * tl, fade = Math.sin(k * Math.PI);
+          const lg = sx.createLinearGradient(tx, ty, hx, hy);
+          lg.addColorStop(0, 'rgba(240,237,232,0)'); lg.addColorStop(1, `rgba(255,255,255,${(.9 * fade).toFixed(3)})`);
+          sx.strokeStyle = lg; sx.lineWidth = 2; sx.lineCap = 'round';
+          sx.beginPath(); sx.moveTo(tx, ty); sx.lineTo(hx, hy); sx.stroke();
+        }
+      }
+    }
+  }
+  buildStars(); addEventListener('resize', buildStars);
+  try { new IntersectionObserver(es => { heroVisible = es[0].isIntersecting; }).observe(sc); } catch (e) {}
+  let lastSpace = 0;
+  (function spaceLoop(now) {
+    requestAnimationFrame(spaceLoop);
+    try {
+      if (!heroVisible || document.hidden) return;
+      if (now - lastSpace < 33) return; // ~30 fps is plenty for twinkle
+      lastSpace = now; drawSpace(now / 1000);
+    } catch (e) {}
+  })(0);
+
+})();
+</script>
+</body>
+</html>

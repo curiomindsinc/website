@@ -108,7 +108,8 @@ function addHeadTags(html, s) {
 
   const files = ['index.html', 'about.html', 'impact.html', 'robots.txt', 'sitemap.xml', '_redirects',
     'google2ca19aafd4576171.html', // Google Search Console verification
-    'stats.html']; // launch counts per sim (not linked, noindex)
+    'stats.html', // launch counts per sim (not linked, noindex)
+    'coach.html']; // Curio Coach (src: coach_src/, AI: functions/api/coach.js)
   const dirs = ['assets', 'colleagues']; // colleague sims linked from impact.html
   dirs.push('Physics/electricity-worksheets'); // printable worksheets (answer keys stay in teacher/, never shipped)
   // Raw source files (uncropped screenshots with participant names, feedback PDF) stay private;

@@ -965,6 +965,15 @@ footer{font-size:var(--t-sm);letter-spacing:0;text-transform:none;font-weight:60
 }
 @media (prefers-reduced-motion:reduce){.nebula,.glow{animation:none}}
 </style>
+<style id="nav-coach">
+/* 4 nav links (Simulations · Coach · Impact · About) fit a 360 px phone */
+@media (max-width:600px){
+  nav{padding:0 12px !important;gap:12px !important}
+  nav .nav-logo{font-size:.84rem !important;letter-spacing:0 !important}
+  nav a:not(.nav-logo){display:block !important;font-size:.64rem !important;letter-spacing:.02em !important}
+}
+@media (max-width:374px){nav{gap:9px !important}nav a:not(.nav-logo){font-size:.6rem !important;letter-spacing:0 !important}}
+</style>
 </head>
 <body>
 
@@ -972,6 +981,7 @@ footer{font-size:var(--t-sm);letter-spacing:0;text-transform:none;font-weight:60
 <nav>
   <a href="index.html" class="nav-logo">Curio<span>Minds</span>.inc</a>
   <a href="index.html">Simulations</a>
+  <a href="coach.html">Coach</a>
   <a href="impact.html" class="active">Impact</a>
   <a href="about.html">About</a>
 </nav>

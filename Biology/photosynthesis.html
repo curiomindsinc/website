@@ -633,7 +633,8 @@ input[type=range]:focus-visible { box-shadow: 0 0 0 3px rgba(142, 226, 107, 0.4)
   }
 
   // ─── state ───────────────────────────────────────────────────────────────
-  const S = { sim: '', name: '', sess: ls.get(KEY, null), el: null, ctx: null, status: '', statusK: '', checked: {}, final: {} };
+  const W0 = { check: '✔ Check my CER', where: 'under ✍️ Write it up', what: 'claim, evidence and reasoning', what2: 'the hints the sim gave them', title: 'Class CER session', final: true };
+  const S = { w: W0, sim: '', name: '', sess: ls.get(KEY, null), el: null, ctx: null, status: '', statusK: '', checked: {}, final: {} };
   function setStatus(t, k) { S.status = t; S.statusK = k || ''; const st = S.el && S.el.querySelector('.cs-st'); if (st) { st.textContent = t; st.className = 'cs-st ' + S.statusK; } }
 
   // ─── student: join bar above the CER boxes ───────────────────────────────
@@ -645,12 +646,13 @@ input[type=range]:focus-visible { box-shadow: 0 0 0 3px rgba(142, 226, 107, 0.4)
       S.el.querySelector('.cs-join').onclick = joinForm;
     } else {
       const k = S.ctx ? S.ctx.inv + S.ctx.lvl : '', canFinal = !!S.checked[k];
-      S.el.innerHTML = `<div class="cs-bar on"><span class="cs-who">👥 <b>${esc(s.code)}</b> · ${esc(s.name)}</span><span class="cs-st ${S.statusK}">${esc(S.status || 'Each ✔ Check is sent to your teacher')}</span>
+      S.el.innerHTML = `<div class="cs-bar on"><span class="cs-who">👥 <b>${esc(s.code)}</b> · ${esc(s.name)}</span><span class="cs-st ${S.statusK}">${esc(S.status || 'Each ' + S.w.check.replace(/ my CER$/, '') + ' is sent to your teacher')}</span>
         <button class="cs-link cs-leave" type="button">Leave</button></div>
-        <button class="cs-btn cs-final${S.final[k] ? ' done' : ''}" type="button" ${canFinal ? '' : 'disabled'} title="${canFinal ? '' : 'Press ✔ Check my CER first'}">${S.final[k] ? '📌 Submitted ✓ · submit again after changes' : '📌 Submit as my final answer'}</button>`;
+        <button class="cs-btn cs-final${S.final[k] ? ' done' : ''}" type="button" ${canFinal ? '' : 'disabled'} title="${canFinal ? '' : 'Press ' + S.w.check + ' first'}">${S.final[k] ? '📌 Submitted ✓ · submit again after changes' : '📌 Submit as my final answer'}</button>`;
       S.el.querySelector('.cs-leave').onclick = () => { S.sess = null; ls.set(KEY, null); S.status = ''; bar(); };
-      S.el.querySelector('.cs-final').onclick = () => S.onFinal && S.onFinal();
+      const fin = S.el.querySelector('.cs-final'); if (fin) fin.onclick = () => S.onFinal && S.onFinal();
     }
+    const fb = S.el.querySelector('.cs-final'); if (fb && !S.w.final) fb.remove();
     const t = S.el.querySelector('.cs-teach'); if (t) t.onclick = teacher;
   }
   function joinForm() {
@@ -671,7 +673,7 @@ input[type=range]:focus-visible { box-shadow: 0 0 0 3px rgba(142, 226, 107, 0.4)
       const r = await call({ action: 'check', code }, 2);
       btn.disabled = false; btn.textContent = 'Join';
       if (!r.ok) { err.textContent = r.err || 'Could not join.'; return; }
-      S.sess = { code, name }; ls.set(KEY, S.sess); S.status = 'Joined ✓ Each ✔ Check is sent to your teacher'; S.statusK = 'ok'; bar();
+      S.sess = { code, name }; ls.set(KEY, S.sess); S.status = 'Joined ✓ Each ' + S.w.check.replace(/ my CER$/, '') + ' is sent to your teacher'; S.statusK = 'ok'; bar();
     };
   }
 
@@ -719,8 +721,8 @@ input[type=range]:focus-visible { box-shadow: 0 0 0 3px rgba(142, 226, 107, 0.4)
   const shell = (body, wide) => `<div class="cs-card${wide ? ' wide' : ''}"><button class="cs-x" type="button" aria-label="Close">✕</button>${body}</div>`;
   function wire() { const x = T.el.querySelector('.cs-x'); if (x) x.onclick = close; }
   function home(msg) {
-    T.el.innerHTML = shell(`<div class="cs-h">👩‍🏫 Class CER session · ${esc(S.name)}</div>
-      <p class="cs-p">Students join with a <b>class code</b> and their <b>first name</b>. Each time they press ✔ Check, you see their claim, evidence and reasoning here, with the hints the sim gave them.</p>
+    T.el.innerHTML = shell(`<div class="cs-h">👩‍🏫 ${esc(S.w.title)} · ${esc(S.name)}</div>
+      <p class="cs-p">Students join with a <b>class code</b> and their <b>first name</b>. Each time they press ${esc(S.w.check)}, you see their ${esc(S.w.what)} here, with ${esc(S.w.what2)}.</p>
       <button class="cs-btn big" type="button" data-start>▶ Start a new class session</button>
       <div class="cs-or">or open one you started</div>
       <form class="cs-form inline"><input name="code" placeholder="class code" autocomplete="off" maxlength="12" value="${esc(T.code)}" required><input name="pin" placeholder="PIN" inputmode="numeric" maxlength="4" required><button class="cs-btn" type="submit">Open</button></form>
@@ -735,7 +737,7 @@ input[type=range]:focus-visible { box-shadow: 0 0 0 3px rgba(142, 226, 107, 0.4)
       T.el.innerHTML = shell(`<div class="cs-h">✅ Session started</div>
         <div class="cs-code"><small>Put this on the board</small><b>${esc(r.code)}</b></div>
         <div class="cs-pin"><small>Your PIN · keep it to yourself</small><b>${esc(r.pin)}</b></div>
-        <p class="cs-p">Students tap <b>👥 Join class session</b> under ✍️ Write it up, type the code and their first name. You need the code <b>and</b> the PIN to open this class view again (for 14 days).</p>
+        <p class="cs-p">Students tap <b>👥 Join class session</b> ${esc(S.w.where)}, type the code and their first name. You need the code <b>and</b> the PIN to open this class view again (for 14 days).</p>
         <button class="cs-btn big" type="button" data-go>Open the class view</button>`);
       wire(); T.el.querySelector('[data-go]').onclick = load;
     };
@@ -782,7 +784,7 @@ input[type=range]:focus-visible { box-shadow: 0 0 0 3px rgba(142, 226, 107, 0.4)
       <div class="cs-sum"><div><b>${n}</b><small>students</small></div><div><b>${pct('c')}%</b><small>Claim ✅</small></div><div><b>${pct('e')}%</b><small>Evidence ✅</small></div><div><b>${pct('r')}%</b><small>Reasoning ✅</small></div><div><b>${studs.filter(s => s.final).length}</b><small>📌 final</small></div></div>
       ${top.length ? `<div class="cs-mis"><div class="cs-sh">Most common hints right now</div>${top.map(t => `<div class="cs-mi"><b>${t.n}</b><span class="t-${t.part}">${t.part}</span>${esc(t.txt)}</div>`).join('')}</div>` : ''}
       <div class="cs-tools"><button type="button" class="cs-btn small" data-hide aria-pressed="${T.hide}">🙈 ${T.hide ? 'Show names' : 'Hide names'}</button><button type="button" class="cs-btn small" data-ref>↻ Refresh</button><button type="button" class="cs-link" data-new>Start another session</button></div>
-      ${n ? `<div class="cs-tw"><table class="cs-tab"><thead><tr><th>student</th><th>latest check</th><th>tries</th><th>final</th><th>updated</th></tr></thead><tbody>${body}</tbody></table></div><div class="cs-note">Tap a student to see their latest answer and every try.</div>` : `<div class="cs-empty">No answers yet. Students: 👥 Join class session → code <b>${esc(T.data.session.code)}</b> → their first name → ✔ Check my CER.</div>`}
+      ${n ? `<div class="cs-tw"><table class="cs-tab"><thead><tr><th>student</th><th>latest check</th><th>tries</th><th>final</th><th>updated</th></tr></thead><tbody>${body}</tbody></table></div><div class="cs-note">Tap a student to see their latest answer and every try.</div>` : `<div class="cs-empty">No answers yet. Students: 👥 Join class session → code <b>${esc(T.data.session.code)}</b> → their first name → ${esc(S.w.check)}.</div>`}
       <div class="cs-note">Answers are deleted 14 days after the session started.</div>`, true);
     wire();
     T.el.querySelectorAll('[data-inv]').forEach(b => b.onclick = () => { T.inv = b.dataset.inv; draw(); });
@@ -856,7 +858,7 @@ input[type=range]:focus-visible { box-shadow: 0 0 0 3px rgba(142, 226, 107, 0.4)
   const st = document.createElement('style'); st.textContent = css; (document.head || document.documentElement).appendChild(st);
 
   window.CERSession = {
-    init(o) { S.sim = o.sim; S.name = o.name || o.sim; },
+    init(o) { S.sim = o.sim; S.name = o.name || o.sim; S.w = Object.assign({}, W0, o.words || {}); },
     mount(el, ctx, onFinal) { S.el = el; S.ctx = ctx; S.onFinal = onFinal; bar(); },
     attempt, active: () => !!S.sess, teacher, _S: S,
   };
@@ -2738,8 +2740,10 @@ function frame(now) {
 }
 
 benchSync(); fxSync();
-setLevel('o');
-setMode('bn');
+// deep links (e.g. from Curio Coach): ?mode=bn|ex|lf|sg|qz&lvl=sec|o|a. No visible UI.
+const QP = new URLSearchParams(location.search);
+setLevel(['sec', 'o', 'a'].includes(QP.get('lvl')) ? QP.get('lvl') : 'o');
+setMode(['bn', 'ex', 'lf', 'sg', 'qz'].includes(QP.get('mode')) ? QP.get('mode') : 'bn');
 requestAnimationFrame(frame);
 
 if (window.CERSession) CERSession.init({ sim: 'photosynthesis', name: 'Photosynthesis Lab' });
