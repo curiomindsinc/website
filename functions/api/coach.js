@@ -13,6 +13,7 @@ import { RUBRIC } from '../_coach_rubric.js';
 
 const MODEL = '@cf/meta/llama-3.1-8b-instruct-fast';
 const MAX_TEXT = 900;
+const ENABLED = false; // switched off 2026-12-13: the 8B model marked badly; re-enable after testing a better setup
 
 const CREATE = `CREATE TABLE IF NOT EXISTS coach_use (day TEXT NOT NULL, k TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, k))`;
 
@@ -38,12 +39,12 @@ async function allowed(env, request) {
 const json = (o, status = 200) => Response.json(o, { status, headers: { 'Cache-Control': 'no-store' } });
 
 export async function onRequestGet({ env }) {
-  return json({ ai: !!env.AI });
+  return json({ ai: ENABLED && !!env.AI });
 }
 
 export async function onRequestPost(context) {
   const { request, env } = context;
-  if (!env.AI) return json({ ai: false });
+  if (!ENABLED || !env.AI) return json({ ai: false });
   const data = await request.json().catch(() => null);
   if (!data) return json({ error: 'bad request' }, 400);
   const key = String(data.key || ''), R = RUBRIC[key];
