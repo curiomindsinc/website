@@ -1627,109 +1627,239 @@ document.addEventListener('keydown', e => {
 /* Curio the otter, built from stacked SVG shapes (traced from reels/curio.png, 1024 × 1024 drawing units).
    Every moving part is its own group with a joint (pivot), so poses are just numbers:
      const c = Curio.create(parentEl);  c.pose('wave');  c.talk(2);  c.look(-1, -0.5);  c.blink();
-   Poses: idle, wave, point, surprise, think, cheer. The character animates itself (rAF) until c.stop(). */
+   Poses: idle, wave, point, surprise, think, cheer, happy, sad, curious, laugh, shy. Actions: c.nod(), c.shake().
+   Reels: create(el, { manual: true }) + c.timeline({ poses, speech, nods, shakes }) + c.update(t[, { point, pointK, hand }]) + c.paw([side]).
+   Pointing uses the paw nearest the spot (left of centre → left paw) unless hand: 'L'/'R' forces one; c.paw() follows it.
+   Looking (c.look or a pose's px/py) turns the whole head: face layers slide by depth, ears the other way. The character animates itself (rAF) until c.stop(). */
 (function () {
   'use strict';
   const C = { fur: '#A86B40', dark: '#87492C', deep: '#6E3B22', feet: '#7A4128', cream: '#F5CB93', belly: '#2E9FE3', ink: '#1E1B2E', whisk: '#5A2E1A', mouthIn: '#8C2F39' };
   // joints, in drawing units
-  const J = { armR: [688, 600], armL: [330, 565], head: [505, 545], tail: [700, 850], body: [505, 940] };
+  const J = { armR: [680, 565], armL: [330, 565], head: [505, 545], tail: [700, 850], body: [505, 940] };
 
   const SVG = `
-<svg viewBox="150 50 820 920" xmlns="http://www.w3.org/2000/svg" class="curio-svg">
+<svg viewBox="150 50 820 920" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg" class="curio-svg">
   <g class="c-all">
-    <g class="c-tail"><path d="M690 858 C800 870 870 820 878 735" fill="none" stroke="${C.dark}" stroke-width="78" stroke-linecap="round"/></g>
+    <g class="c-tail"><path d="M670 895 C822 928 935 842 915 708 C907 672 850 675 848 712 C843 790 782 815 680 810 Z" fill="${C.deep}"/></g>
     <ellipse cx="380" cy="912" rx="92" ry="42" fill="${C.feet}"/>
     <ellipse cx="632" cy="912" rx="92" ry="42" fill="${C.feet}"/>
-    <g class="c-armL"><path d="M330 565 L222 735" fill="none" stroke="${C.dark}" stroke-width="88" stroke-linecap="round"/></g>
-    <path d="M300 560 C280 650 285 800 320 870 C360 915 650 915 690 870 C725 800 728 650 708 560 C690 500 320 500 300 560 Z" fill="${C.fur}"/>
+    <g class="c-armL"><path class="c-armLPath" d="" fill="${C.dark}"/></g>
+    <g class="c-armR"><path class="c-armRPath" d="M654 581 C702 474 787 395 857 399 C895 402 905 448 868 474 C823 505 761 537 717 585 C710 617 660 615 654 581 Z" fill="${C.dark}"/></g>
+    <path d="M505 500 C610 500 672 515 690 560 C715 640 745 740 740 800 C735 880 640 920 505 920 C370 920 275 880 270 800 C265 740 295 640 320 560 C338 515 400 500 505 500 Z" fill="${C.fur}"/>
     <ellipse cx="510" cy="728" rx="143" ry="128" fill="${C.belly}"/>
-    <g class="c-armR"><path d="M688 600 C780 600 850 560 893 468" fill="none" stroke="${C.dark}" stroke-width="88" stroke-linecap="round"/></g>
     <g class="c-head">
-      <circle cx="258" cy="195" r="48" fill="${C.dark}"/><circle cx="262" cy="200" r="22" fill="${C.deep}"/>
-      <circle cx="757" cy="195" r="48" fill="${C.dark}"/><circle cx="752" cy="200" r="22" fill="${C.deep}"/>
-      <ellipse cx="505" cy="312" rx="282" ry="238" fill="${C.fur}"/>
-      <ellipse cx="505" cy="448" rx="212" ry="105" fill="${C.cream}"/>
-      <g fill="none" stroke="${C.whisk}" stroke-width="13" stroke-linecap="round">
-        <path d="M205 422 Q265 410 325 425"/><path d="M233 480 Q280 462 328 455"/>
-        <path d="M688 425 Q750 410 812 422"/><path d="M688 455 Q735 462 782 480"/>
+      <g class="c-earL"><circle cx="258" cy="195" r="48" fill="${C.dark}"/><circle cx="262" cy="200" r="22" fill="${C.deep}"/></g>
+      <g class="c-earR"><circle cx="757" cy="195" r="48" fill="${C.dark}"/><circle cx="752" cy="200" r="22" fill="${C.deep}"/></g>
+      <path class="c-skull" d="M505 118 C590 118 655 136 700 170 C738 200 762 238 772 270 C795 385 775 525 655 552 C585 564 425 564 355 552 C235 525 215 385 238 270 C248 238 272 200 310 170 C355 136 420 118 505 118 Z" fill="${C.fur}"/>
+      <g class="c-muzzle">
+        <ellipse cx="505" cy="448" rx="212" ry="105" fill="${C.cream}"/>
+        <g class="c-blush" fill="#F2878A" opacity="0"><ellipse cx="345" cy="430" rx="46" ry="22"/><ellipse cx="668" cy="430" rx="46" ry="22"/></g>
+        <g fill="none" stroke="${C.whisk}" stroke-width="13" stroke-linecap="round">
+          <path d="M205 422 Q265 410 325 425"/><path d="M233 480 Q280 462 328 455"/>
+          <path d="M688 425 Q750 410 812 422"/><path d="M688 455 Q735 462 782 480"/>
+        </g>
       </g>
-      <g class="c-mouth">
-        <ellipse class="c-mouthOpen" cx="505" cy="450" rx="38" ry="0" fill="${C.mouthIn}" stroke="${C.ink}" stroke-width="10"/>
-        <path class="c-smile" d="M410 425 Q450 470 505 432 Q560 470 600 425" fill="none" stroke="${C.ink}" stroke-width="17" stroke-linecap="round"/>
+      <g class="c-snout">
+        <g class="c-mouth">
+          <ellipse class="c-mouthOpen" cx="505" cy="450" rx="38" ry="0" fill="${C.mouthIn}" stroke="${C.ink}" stroke-width="10"/>
+          <path class="c-smile" d="M410 425 Q450 470 505 432 Q560 470 600 425" fill="none" stroke="${C.ink}" stroke-width="17" stroke-linecap="round"/>
+        </g>
+        <path d="M465 352 Q505 330 545 352 Q550 385 505 402 Q460 385 465 352 Z" fill="${C.ink}"/>
+        <path d="M505 400 L505 430" stroke="${C.ink}" stroke-width="13" stroke-linecap="round"/>
       </g>
-      <path d="M465 352 Q505 330 545 352 Q550 385 505 402 Q460 385 465 352 Z" fill="${C.ink}"/>
-      <path d="M505 400 L505 430" stroke="${C.ink}" stroke-width="13" stroke-linecap="round"/>
-      <circle cx="360" cy="290" r="110" fill="#fff"/><circle cx="655" cy="290" r="110" fill="#fff"/>
-      <g class="c-pupils" fill="${C.ink}"><circle cx="383" cy="292" r="44"/><circle cx="636" cy="292" r="44"/></g>
-      <g fill="none" stroke="${C.ink}" stroke-width="22" stroke-linecap="round">
-        <circle cx="360" cy="290" r="110"/><circle cx="655" cy="290" r="110"/>
-        <path d="M468 275 Q507 255 546 275"/><path d="M250 275 L222 275"/><path d="M765 275 L793 275"/>
+      <g class="c-eyes">
+        <circle cx="360" cy="290" r="110" fill="#fff"/><circle cx="655" cy="290" r="110" fill="#fff"/>
+        <g class="c-pupils" fill="${C.ink}"><circle cx="383" cy="292" r="44"/><circle cx="636" cy="292" r="44"/></g>
+        <g fill="none" stroke="${C.ink}" stroke-width="22" stroke-linecap="round">
+          <circle cx="360" cy="290" r="110"/><circle cx="655" cy="290" r="110"/>
+          <path d="M468 275 Q507 255 546 275"/><path d="M250 275 L222 275"/><path d="M765 275 L793 275"/>
+        </g>
       </g>
       <g class="c-brows" fill="none" stroke="${C.deep}" stroke-width="16" stroke-linecap="round" opacity="0">
-        <path d="M310 150 Q360 128 410 150"/><path d="M605 150 Q655 128 705 150"/>
+        <path class="c-browL" d="M320 176 Q360 156 400 176"/><path class="c-browR" d="M615 176 Q655 156 695 176"/>
       </g>
     </g>
   </g>
 </svg>`;
 
-  // pose targets: arm angles (deg, + = clockwise), head tilt, pupils (-1..1), brows, squash
+  // pose targets. arms/head in deg (+ = clockwise); px/py = gaze (-1..1); the head turn follows the gaze a beat later
+  // (tx/ty override it). smile: -1 frown .. 1 smile .. 1.6 grin; lid: happy squint; tilt: worried brows; ears: -1 perk .. 1 droop
   const POSES = {
-    idle: { armR: 92, armL: 0, head: 0, px: 0, py: 0, brow: 0, wave: 0, bob: 1 },
-    wave: { armR: 0, armL: 0, head: -5, px: 0, py: 0, brow: 0, wave: 1, bob: 1 },
-    point: { armR: 8, armL: 0, head: 6, px: 0.6, py: -0.8, brow: 0, wave: 0, bob: 0.6 },
-    surprise: { armR: 20, armL: 40, head: 0, px: 0, py: -0.2, brow: 1, wave: 0, bob: 0, jump: 1, pupil: 0.72, mouth: 0.8 },
-    think: { armR: 92, armL: 0, head: 9, px: 0.6, py: -0.8, brow: 0.6, wave: 0, bob: 0.4 },
-    cheer: { armR: -15, armL: 115, head: 0, px: 0, py: 0, brow: 0.3, wave: 0.5, bob: 0, hop: 1, mouth: 0.5 },
+    idle: { armR: 92, armL: 0, head: 0, bob: 1 },
+    wave: { armR: 30, armL: 0, head: -5, wave: 1, bend: -52, bob: 1, smile: 1.3, lid: 0.3 },
+    point: { armR: 8, armL: 0, head: 6, bend: -14, px: 0.6, py: -0.8, bob: 0.6 },
+    surprise: { armR: 20, armL: 72, bendL: -18, head: 0, bend: -18, py: -0.2, brow: 1, bob: 0, jump: 1, pupil: 0.72, mouth: 0.8, ears: -1 },
+    think: { armR: 92, armL: 0, head: 9, px: 0.6, py: -0.8, brow: 0.6, bob: 0.4, smile: 0.5 },
+    cheer: { armR: 14, armL: 78, bendL: -36, waveL: 0.5, head: 0, bend: -36, brow: 0.3, wave: 0.5, bob: 0, hop: 1, mouth: 0.5, lid: 0.6, blush: 0.7, ears: -0.6 },
+    happy: { armR: 92, armL: 0, head: -4, bob: 1.4, smile: 1.6, lid: 0.75, blush: 1, ears: -0.4 },
+    sad: { armR: 98, armL: -4, head: 7, py: 0.7, bob: 0.3, smile: -0.8, tilt: 1, ears: 1, pupil: 0.9 },
+    curious: { armR: 92, armL: 0, head: 13, px: -0.8, py: -0.2, tx: -1, brow: 0.5, bob: 0.6, smile: 0.4, ears: -0.7 },
+    laugh: { armR: 104, armL: -10, head: -6, py: -0.3, bob: 0, giggle: 1, mouth: 0.9, lid: 1, blush: 1, ears: -0.3 },
+    shy: { armR: 100, armL: 6, head: 10, px: 0.8, py: 0.6, bob: 0.5, smile: 0.8, blush: 1, ears: 0.5, pupil: 0.9 },
   };
+  const BASE = { armR: 92, armL: 0, head: 0, bend: 0, bendL: 0, px: 0, py: 0, tx: null, ty: null, brow: 0, wave: 0, waveL: 0, bob: 1, jump: 0, hop: 0, giggle: 0,
+    pupil: 1, mouth: 0, smile: 1, lid: 0, tilt: 0, blush: 0, ears: 0 };
 
-  function create(parent) {
+  // right arm outline, bendable at the elbow: [x, y, share of the forearm turn]. The left arm is its mirror image (x → 1010 − x).
+  const ARM_R = [[654, 581, 0], [702, 474, 0.25], [787, 395, 0.9], [857, 399, 1], [895, 402, 1], [905, 448, 1], [868, 474, 1],
+    [823, 505, 0.85], [761, 537, 0.25], [717, 585, 0], [710, 617, 0], [660, 615, 0]];
+  const ELBOW_R = [783, 500];
+  function armPath(deg, left) {
+    const p = ARM_R.map(([x, y, w]) => {
+      const a = deg * w * Math.PI / 180, dx = x - ELBOW_R[0], dy = y - ELBOW_R[1];
+      const px = ELBOW_R[0] + dx * Math.cos(a) - dy * Math.sin(a), py = ELBOW_R[1] + dx * Math.sin(a) + dy * Math.cos(a);
+      return (left ? 1010 - px : px).toFixed(1) + ' ' + py.toFixed(1);
+    });
+    return `M${p[0]} C${p[1]} ${p[2]} ${p[3]} C${p[4]} ${p[5]} ${p[6]} C${p[7]} ${p[8]} ${p[9]} C${p[10]} ${p[11]} ${p[0]} Z`;
+  }
+
+  const clamp = v => Math.max(0, Math.min(1, v));
+  const eio = v => v < .5 ? 2 * v * v : 1 - Math.pow(-2 * v + 2, 2) / 2;
+  function full(name) {
+    const p = { ...BASE, ...(POSES[name] || POSES.idle) };
+    if (p.tx == null) p.tx = p.px * 0.85;
+    if (p.ty == null) p.ty = p.py * 0.7;
+    return p;
+  }
+
+  // create(parent)                 → live: animates itself (rAF); drive it with pose/talk/look/nod/shake
+  // create(parent, { manual: true }) → time-driven for frame-stepped reels: c.timeline({...}) once, then c.update(t) every frame
+  function create(parent, opts = {}) {
     const host = document.createElement('div');
     host.className = 'curio';
     host.innerHTML = SVG;
     parent.append(host);
     const q = s => host.querySelector(s);
-    const el = { all: q('.c-all'), tail: q('.c-tail'), armL: q('.c-armL'), armR: q('.c-armR'), head: q('.c-head'), pupils: q('.c-pupils'),
-      mouthOpen: q('.c-mouthOpen'), smile: q('.c-smile'), brows: q('.c-brows') };
-    const cur = { armR: 92, armL: 0, head: 0, px: 0, py: 0, brow: 0, wave: 0, bob: 1, jump: 0, hop: 0, pupil: 1, mouth: 0 };
+    const el = { svg: q('svg'), all: q('.c-all'), tail: q('.c-tail'), armL: q('.c-armL'), armR: q('.c-armR'), head: q('.c-head'), pupils: q('.c-pupils'),
+      mouthOpen: q('.c-mouthOpen'), smile: q('.c-smile'), brows: q('.c-brows'), browL: q('.c-browL'), browR: q('.c-browR'),
+      armRPath: q('.c-armRPath'), armLPath: q('.c-armLPath'), earL: q('.c-earL'), earR: q('.c-earR'), skull: q('.c-skull'), muzzle: q('.c-muzzle'), snout: q('.c-snout'), eyes: q('.c-eyes'), blush: q('.c-blush') };
+    let cur = { ...BASE, tx: 0, ty: 0 };
     let target = { ...POSES.idle }, poseAt = 0, talkUntil = 0, blinkAt = 1.5, lookOverride = null, raf = 0, t0 = performance.now();
+    let nodAt = -9, shakeAt = -9, lift = 0, armRNow = 92, bendNow = 0, armLNow = 0, bendLNow = 0, pointSide = 'R';
 
     const rot = (a, [x, y]) => `rotate(${a.toFixed(2)} ${x} ${y})`;
-    function frame(now) {
-      const t = (now - t0) / 1000, k = 1 - Math.exp(-12 * (1 / 60));
-      const tg = { armR: 92, armL: 0, head: 0, px: 0, py: 0, brow: 0, wave: 0, bob: 1, jump: 0, hop: 0, pupil: 1, mouth: 0, ...target };
-      if (lookOverride) { tg.px = lookOverride[0]; tg.py = lookOverride[1]; }
-      for (const key in cur) cur[key] += (tg[key] - cur[key]) * k;
-      const since = t - poseAt;
-
+    // draw everything for time t from the current pose values (cur) + since (s in the pose), open (mouth 0..1), blink (1 = open)
+    function draw(t, since, open, blink) {
       // body: gentle breathing bob, a jump on surprise, hops on cheer
       const bob = Math.sin(t * 2.4) * 6 * cur.bob;
       const jump = cur.jump * Math.max(0, Math.sin(Math.min(since, 0.45) / 0.45 * Math.PI)) * -60;
-      const hop = cur.hop * -Math.abs(Math.sin(t * 7)) * 45;
+      const hop = cur.hop * -Math.abs(Math.sin(t * 7)) * 45 + cur.giggle * -Math.abs(Math.sin(t * 11)) * 14;
       const squash = 1 + Math.sin(t * 2.4 + 1) * 0.012 * cur.bob;
-      el.all.setAttribute('transform', `translate(0 ${(bob + jump + hop).toFixed(1)}) translate(505 940) scale(${(2 - squash).toFixed(4)} ${squash.toFixed(4)}) translate(-505 -940)`);
+      lift = bob + jump + hop;
+      el.all.setAttribute('transform', `translate(0 ${lift.toFixed(1)}) translate(505 940) scale(${(2 - squash).toFixed(4)} ${squash.toFixed(4)}) translate(-505 -940)`);
       el.tail.setAttribute('transform', rot(Math.sin(t * 3.1) * 7 + (cur.hop ? Math.sin(t * 14) * 10 : 0), J.tail));
-      el.armR.setAttribute('transform', rot(cur.armR + Math.sin(t * 9) * 16 * cur.wave, J.armR));
-      el.armL.setAttribute('transform', rot(cur.armL + Math.sin(t * 2.4) * 3, J.armL));
-      el.head.setAttribute('transform', rot(cur.head + Math.sin(t * 1.3) * 2.5, J.head));
+      armRNow = cur.armR + Math.sin(t * 9 - 0.6) * 5 * cur.wave; bendNow = cur.bend + Math.sin(t * 9) * 24 * cur.wave;
+      el.armR.setAttribute('transform', rot(armRNow, J.armR));
+      el.armRPath.setAttribute('d', armPath(bendNow));
+      // left arm = mirrored right arm: armL 0 hangs at rest (mirror of armR 92), + raises it outward; bendL bends the elbow like bend
+      // waveL wiggles it like wave does the right (half a beat out of step, so the two paws don't move as one)
+      armLNow = cur.armL + Math.sin(t * 2.4) * 3 * (1 - cur.waveL) + Math.sin(t * 9 + 2.5) * 5 * cur.waveL; bendLNow = cur.bendL + Math.sin(t * 9 + 3.1) * 24 * cur.waveL;
+      el.armL.setAttribute('transform', rot(armLNow - 92, J.armL));
+      el.armLPath.setAttribute('d', armPath(bendLNow, true));
+      // actions: nod (head dips twice) and shake (head turns side to side), both fade out
+      const sn = t - nodAt, ss = t - shakeAt;
+      const nod = sn >= 0 && sn < 1 ? Math.sin(sn * 4 * Math.PI) * (1 - sn) : 0;
+      const shake = ss >= 0 && ss < 1.1 ? Math.sin(ss * 5 * Math.PI) * (1 - ss / 1.1) : 0;
+      const giggle = cur.giggle * Math.sin(t * 22) * 2.5;
+      el.head.setAttribute('transform', `translate(0 ${(nod * 14).toFixed(1)}) ${rot(cur.head + Math.sin(t * 1.3) * 2.5 + giggle, J.head)}`);
 
-      // eyes: look direction, blink every few seconds
-      let blink = 1;
-      if (t > blinkAt) { const b = (t - blinkAt) / 0.16; blink = b < 1 ? Math.abs(1 - 2 * b) * 0.9 + 0.1 : 1; if (b >= 1) blinkAt = t + 2.2 + Math.random() * 2.5; }
-      const ps = cur.pupil;
-      el.pupils.setAttribute('transform', `translate(${(cur.px * 30).toFixed(1)} ${(cur.py * 28).toFixed(1)}) translate(510 292) scale(${ps.toFixed(3)} ${(ps * blink).toFixed(3)}) translate(-510 -292)`);
-      el.brows.setAttribute('opacity', cur.brow.toFixed(2));
-      el.brows.setAttribute('transform', `translate(0 ${(-cur.brow * 18).toFixed(1)})`);
+      // fake 3D head turn: front layers slide further than back ones, ears slide the other way
+      const TX = cur.tx + shake * 0.9, TY = cur.ty + nod * 0.8;
+      const mv = (e, ax, ay, extra = '') => e.setAttribute('transform', `translate(${(TX * ax).toFixed(1)} ${(TY * ay).toFixed(1)})${extra}`);
+      mv(el.skull, 5, 4);
+      mv(el.eyes, 20, 15);
+      mv(el.muzzle, 28, 18);
+      mv(el.snout, 38, 24);
+      const ear = cur.ears, earY = ear > 0 ? ear * 26 : ear * 16;
+      mv(el.earL, -14 - (TX > 0 ? 8 : 0), -6, ` translate(0 ${earY.toFixed(1)}) rotate(${(-ear * (ear > 0 ? 28 : 10)).toFixed(1)} 258 235)`);
+      mv(el.earR, -14 + (TX < 0 ? 8 : 0), -6, ` translate(0 ${earY.toFixed(1)}) rotate(${(ear * (ear > 0 ? 28 : 10)).toFixed(1)} 757 235)`);
+      el.blush.setAttribute('opacity', (cur.blush * 0.55).toFixed(2));
 
-      // mouth: open while talking (flaps), or held open for surprise/cheer
-      const talking = t < talkUntil;
-      const open = Math.max(cur.mouth, talking ? 0.25 + 0.75 * Math.abs(Math.sin(t * 13)) * (0.6 + 0.4 * Math.sin(t * 5.3)) : 0);
+      // eyes: look direction + blink
+      const ps = cur.pupil, sq = 1 - 0.6 * cur.lid;
+      el.pupils.setAttribute('transform', `translate(${(cur.px * 30).toFixed(1)} ${(cur.py * 28 - cur.lid * 8).toFixed(1)}) translate(510 292) scale(${ps.toFixed(3)} ${(ps * blink * sq).toFixed(3)}) translate(-510 -292)`);
+      el.brows.setAttribute('opacity', Math.min(1, Math.max(cur.brow, cur.tilt)).toFixed(2));
+      el.brows.setAttribute('transform', `translate(${(TX * 8).toFixed(1)} ${(TY * 5 - cur.brow * 10).toFixed(1)})`);
+      el.browL.setAttribute('transform', rot(-cur.tilt * 16, [360, 168]));
+      el.browR.setAttribute('transform', rot(cur.tilt * 16, [655, 168]));
+
+      // mouth: open while talking, or held open for surprise/cheer
+      open = Math.max(cur.mouth, open);
       el.mouthOpen.setAttribute('ry', (open * 34).toFixed(1));
       el.mouthOpen.setAttribute('cy', (440 + open * 22).toFixed(1));
       el.smile.setAttribute('opacity', (1 - Math.min(1, open * 2.2)).toFixed(2));
+      const sm = cur.smile, g = Math.max(0, sm - 1), cq = (425 + 45 * sm).toFixed(1), ce = (425 + (sm < 0 ? -sm * 34 : 0) - g * 16).toFixed(1);
+      el.smile.setAttribute('d', `M${(410 - g * 30).toFixed(1)} ${ce} Q450 ${cq} 505 432 Q560 ${cq} ${(600 + g * 30).toFixed(1)} ${ce}`);
+    }
+    const flap = t => 0.25 + 0.75 * Math.abs(Math.sin(t * 13)) * (0.6 + 0.4 * Math.sin(t * 5.3));
 
+    // ── live mode ──
+    function frame(now) {
+      const t = (now - t0) / 1000, k = 1 - Math.exp(-12 * (1 / 60)), kHead = 1 - Math.exp(-5 * (1 / 60));
+      const tg = { ...BASE, ...target };
+      if (lookOverride) { tg.px = lookOverride[0]; tg.py = lookOverride[1]; tg.tx = tg.ty = null; }
+      if (tg.tx == null) tg.tx = tg.px * 0.85;
+      if (tg.ty == null) tg.ty = tg.py * 0.7;
+      for (const key in cur) cur[key] += (tg[key] - cur[key]) * (key === 'tx' || key === 'ty' ? kHead : k);
+      let blink = 1;
+      if (t > blinkAt) { const b = (t - blinkAt) / 0.16; blink = b < 1 ? Math.abs(1 - 2 * b) * 0.9 + 0.1 : 1; if (b >= 1) blinkAt = t + 2.2 + Math.random() * 2.5; }
+      draw(t, t - poseAt, t < talkUntil ? flap(t) : 0, blink);
       raf = requestAnimationFrame(frame);
     }
-    raf = requestAnimationFrame(frame);
+    if (!opts.manual) raf = requestAnimationFrame(frame);
+
+    // ── time-driven mode (same t → same picture, so frame-stepped export matches playback) ──
+    let TL = { poses: [[0, 'idle']], speech: [], nods: [], shakes: [] };
+    const last = (list, t) => { let v = null; for (const x of list) if (x[0] <= t) v = x; return v; };
+    // svg user units ↔ host px (svg fills the host box, bottom-centred)
+    function fit() {
+      const w = el.svg.clientWidth || host.clientWidth, h = el.svg.clientHeight || host.clientHeight, sc = Math.min(w / 820, h / 920);
+      return { sc, ox: (w - 820 * sc) / 2, oy: h - 920 * sc };
+    }
+    function update(t, o = {}) {
+      // pose: cross-fade from the previous pose (0.35 s; the head turn eases over 0.6 s)
+      let i = 0; for (let j = 0; j < TL.poses.length; j++) if (TL.poses[j][0] <= t) i = j;
+      const [ta, na] = TL.poses[i], from = full(i ? TL.poses[i - 1][1] : na), to = full(na);
+      const k = eio(clamp((t - ta) / 0.35)), kh = eio(clamp((t - ta) / 0.6));
+      cur = {};
+      for (const key in to) cur[key] = from[key] + (to[key] - from[key]) * (key === 'tx' || key === 'ty' ? kh : k);
+      // point at a spot (host px): aim the paw NEAREST the spot + eyes there (spot left of Curio's middle → left paw).
+      // o.hand 'L'/'R' forces a paw. The left arm is the right one mirrored, so aim in mirrored space.
+      pointSide = 'R';
+      if (o.point && o.pointK > 0) {
+        const f = fit(), ux = (o.point[0] - f.ox) / f.sc + 150, uy = (o.point[1] - f.oy) / f.sc + 50;
+        pointSide = o.hand || (ux < 505 ? 'L' : 'R');
+        const mx = pointSide === 'L' ? 1010 - ux : ux;
+        const pw = pawLocal(-12), base = Math.atan2(pw[1] - J.armR[1], pw[0] - J.armR[0]);
+        // keep the arm out to the side (never up behind the head); the reel's guide line covers the rest
+        const want = Math.max(-0.6, Math.min(0.7, Math.atan2(uy - J.armR[1], mx - J.armR[0]))), aim = (want - base) * 180 / Math.PI;
+        const K = clamp(o.pointK), lx = clamp((ux - 505) / 500 + .5) * 2 - 1, ly = clamp((uy - 300) / 600 + .5) * 2 - 1;
+        if (pointSide === 'L') { cur.armL += (92 - aim - cur.armL) * K; cur.bendL += (-12 - cur.bendL) * K; cur.waveL *= 1 - K; }
+        else { cur.armR += (aim - cur.armR) * K; cur.bend += (-12 - cur.bend) * K; cur.wave *= 1 - K; }
+        cur.px += (lx - cur.px) * K; cur.py += (ly - cur.py) * K; cur.tx += (lx * .85 - cur.tx) * K; cur.ty += (ly * .7 - cur.ty) * K;
+      }
+      nodAt = (last(TL.nods.map(x => [x]), t) || [-9])[0]; shakeAt = (last(TL.shakes.map(x => [x]), t) || [-9])[0];
+      // lips: flap inside each spoken word, rest between words
+      let open = 0;
+      for (const L of TL.speech) if (t >= L.t0 && t < L.t1) {
+        const w = (L.words || []).find(w => t >= w.s && t < w.e);
+        open = L.words && L.words.length ? (w ? flap(t) : 0.08) : flap(t);
+      }
+      // blink: fixed rhythm (every 3.3 s, 0.16 s long)
+      const b = ((t + 1.1) % 3.3) / 0.16, blink = b < 1 ? Math.abs(1 - 2 * b) * 0.9 + 0.1 : 1;
+      draw(t, t - ta, open, blink);
+    }
+    function pawLocal(bend) {   // paw centre in arm space for a given elbow bend
+      const p = [900, 425], a = bend * Math.PI / 180, dx = p[0] - ELBOW_R[0], dy = p[1] - ELBOW_R[1];
+      return [ELBOW_R[0] + dx * Math.cos(a) - dy * Math.sin(a), ELBOW_R[1] + dx * Math.sin(a) + dy * Math.cos(a)];
+    }
+    function paw(side) {        // paw in host px (for guide lines): the pointing paw by default, or 'L' / 'R'
+      const L = (side || pointSide) === 'L';
+      const p = pawLocal(L ? bendLNow : bendNow), a = (L ? 92 - armLNow : armRNow) * Math.PI / 180, dx = p[0] - J.armR[0], dy = p[1] - J.armR[1];
+      let ux = J.armR[0] + dx * Math.cos(a) - dy * Math.sin(a); const uy = J.armR[1] + dx * Math.sin(a) + dy * Math.cos(a) + lift;
+      if (L) ux = 1010 - ux;
+      const f = fit(); return [f.ox + (ux - 150) * f.sc, f.oy + (uy - 50) * f.sc];
+    }
 
     return {
       el: host,
@@ -1737,12 +1867,16 @@ document.addEventListener('keydown', e => {
       talk(secs) { talkUntil = (performance.now() - t0) / 1000 + secs; },
       look(x, y) { lookOverride = x === undefined ? null : [x, y]; },
       blink() { blinkAt = (performance.now() - t0) / 1000; },
+      nod() { nodAt = (performance.now() - t0) / 1000; },
+      shake() { shakeAt = (performance.now() - t0) / 1000; },
       stop() { cancelAnimationFrame(raf); },
+      // time-driven: poses [[t, name]…], speech [{t0, t1, words:[{s, e}]}], nods [t…], shakes [t…]
+      timeline(tl) { TL = { poses: [[0, 'idle']], speech: [], nods: [], shakes: [], ...tl }; TL.poses.sort((a, b) => a[0] - b[0]); },
+      update, paw,
     };
   }
   window.Curio = { create, POSES: Object.keys(POSES) };
 })();
-
 </script>
 <script id="hero-js">
 /* Hero: starfield + looping states-of-matter mini sim + Curio narrating it */
